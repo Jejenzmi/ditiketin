@@ -102,7 +102,13 @@ const LoginPage = () => {
               </Button>
             </form>
 
-            <div className="mt-6 pt-6 border-t border-border text-center text-sm">
+            <div className="mt-4 text-center">
+              <Link to="/forgot-password" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                Lupa password?
+              </Link>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-border text-center text-sm">
               <span className="text-muted-foreground">Belum punya akun? </span>
               <Link to="/register" className="text-primary font-semibold hover:underline">
                 Daftar sekarang

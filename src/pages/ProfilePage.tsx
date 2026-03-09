@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { User, Ticket, Loader2, QrCode, Search, X } from "lucide-react";
+import { User, Ticket, Loader2, QrCode, Search, X, Mail, Phone, Save, LogOut } from "lucide-react";
 import { formatPrice, formatDateShort } from "@/lib/events";
+import { motion } from "framer-motion";
 
 const statusOptions = [
   { value: "all", label: "Semua Status" },
@@ -20,6 +21,17 @@ const statusOptions = [
   { value: "refunded", label: "Refund" },
 ];
 
+const statusBadge = (status: string) => {
+  switch (status) {
+    case "paid": return "bg-available/15 text-available";
+    case "pending": return "bg-primary/15 text-primary";
+    case "expired": return "bg-muted text-muted-foreground";
+    case "cancelled": return "bg-destructive/15 text-destructive";
+    case "refunded": return "bg-accent/15 text-accent-foreground";
+    default: return "bg-muted text-muted-foreground";
+  }
+};
+
 const ProfilePage = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
@@ -29,7 +41,6 @@ const ProfilePage = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [ticketsLoading, setTicketsLoading] = useState(true);
 
-  // Filters
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
@@ -96,130 +107,198 @@ const ProfilePage = () => {
 
   if (authLoading || !user) return null;
 
+  const initials = (profile.full_name || user.email || "U").slice(0, 2).toUpperCase();
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground mb-6">Akun Saya</h1>
-
-        <div className="flex gap-1 mb-6 border-b border-border">
-          <button onClick={() => setTab("profile")} className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${tab === "profile" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-            <User className="w-4 h-4" /> Profil
-          </button>
-          <button onClick={() => setTab("tickets")} className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${tab === "tickets" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-            <Ticket className="w-4 h-4" /> Tiket Saya
-          </button>
-        </div>
-
-        {tab === "profile" && (
-          <div className="max-w-lg">
-            <div className="bg-card rounded-xl border border-border p-6 space-y-4">
-              <div>
-                <Label className="text-sm text-foreground">Email</Label>
-                <Input value={user.email || ""} disabled className="mt-1 bg-muted" />
-              </div>
-              <div>
-                <Label className="text-sm text-foreground">Nama Lengkap</Label>
-                <Input value={profile.full_name} onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))} className="mt-1" />
-              </div>
-              <div>
-                <Label className="text-sm text-foreground">No. Telepon</Label>
-                <Input value={profile.phone} onChange={(e) => setProfile(p => ({ ...p, phone: e.target.value }))} placeholder="08xxxxxxxxxx" className="mt-1" />
-              </div>
-              <div className="flex gap-3 pt-2">
-                <Button onClick={handleSaveProfile} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan"}
-                </Button>
-                <Button variant="outline" onClick={signOut}>Keluar</Button>
-              </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          {/* Header */}
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-xl font-display">
+              {initials}
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground font-display">Akun Saya</h1>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
           </div>
-        )}
 
-        {tab === "tickets" && (
-          <div>
-            {/* Filters */}
-            <div className="bg-card rounded-xl border border-border p-4 mb-4">
-              <div className="flex flex-wrap gap-3 items-end">
-                <div className="flex-1 min-w-[180px]">
-                  <Label className="text-xs text-muted-foreground">Cari</Label>
-                  <div className="relative mt-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="No. order, nama tiket..." className="pl-9" />
+          {/* Tabs */}
+          <div className="flex gap-1 mb-8">
+            {[
+              { key: "profile" as const, label: "Profil", icon: User },
+              { key: "tickets" as const, label: "Tiket Saya", icon: Ticket },
+            ].map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setTab(t.key)}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  tab === t.key
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <t.icon className="w-4 h-4" />
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Profile Tab */}
+          {tab === "profile" && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="max-w-lg"
+            >
+              <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-[var(--shadow-card)] space-y-5">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-foreground">Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input value={user.email || ""} disabled className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
                   </div>
                 </div>
-                <div className="min-w-[140px]">
-                  <Label className="text-xs text-muted-foreground">Status</Label>
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary">
-                    {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-foreground">Nama Lengkap</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={profile.full_name}
+                      onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))}
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                    />
+                  </div>
                 </div>
-                <div className="min-w-[130px]">
-                  <Label className="text-xs text-muted-foreground">Dari Tanggal</Label>
-                  <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1" />
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-foreground">No. Telepon</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={profile.phone}
+                      onChange={(e) => setProfile(p => ({ ...p, phone: e.target.value }))}
+                      placeholder="08xxxxxxxxxx"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                    />
+                  </div>
                 </div>
-                <div className="min-w-[130px]">
-                  <Label className="text-xs text-muted-foreground">Sampai Tanggal</Label>
-                  <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1" />
+                <div className="flex gap-3 pt-3">
+                  <Button onClick={handleSaveProfile} disabled={saving} className="h-11 rounded-xl font-semibold gap-2">
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4" /> Simpan</>}
+                  </Button>
+                  <Button variant="outline" onClick={signOut} className="h-11 rounded-xl gap-2">
+                    <LogOut className="w-4 h-4" /> Keluar
+                  </Button>
                 </div>
-                {hasActiveFilters && (
-                  <button onClick={clearFilters} className="flex items-center gap-1 px-3 py-2 rounded-lg bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors h-10">
-                    <X className="w-3 h-3" /> Reset
-                  </button>
-                )}
               </div>
-              <p className="text-xs text-muted-foreground mt-2">{filteredOrders.length} pesanan ditemukan</p>
-            </div>
+            </motion.div>
+          )}
 
-            {ticketsLoading ? (
-              <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-            ) : filteredOrders.length === 0 ? (
-              <div className="text-center py-16 bg-card rounded-xl border border-border">
-                <Ticket className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground mb-1">{orders.length === 0 ? "Belum ada tiket" : "Tidak ada pesanan yang cocok"}</p>
-                <p className="text-sm text-muted-foreground">{orders.length === 0 ? "Tiket yang kamu beli akan muncul di sini" : "Coba ubah filter pencarian"}</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredOrders.map((order: any) => (
-                  <div key={order.id} className="bg-card rounded-xl border border-border overflow-hidden">
-                    <div className="p-4 bg-muted/30 border-b border-border flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="text-xs text-muted-foreground">Order #{order.order_number}</span>
-                        <p className="text-sm font-semibold text-foreground">{formatDateShort(order.created_at)}</p>
-                      </div>
-                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${order.status === "paid" ? "bg-green-100 text-green-700" : order.status === "pending" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-600"}`}>
-                        {order.status}
-                      </span>
+          {/* Tickets Tab */}
+          {tab === "tickets" && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Filters */}
+              <div className="rounded-2xl border border-border bg-card p-4 md:p-5 mb-5 shadow-[var(--shadow-card)]">
+                <div className="flex flex-wrap gap-3 items-end">
+                  <div className="flex-1 min-w-[180px]">
+                    <Label className="text-xs text-muted-foreground">Cari</Label>
+                    <div className="relative mt-1">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="No. order, nama tiket..." className="pl-9 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
                     </div>
-                    <div className="p-4 space-y-3">
-                      {order.order_items?.map((item: any) => (
-                        <div key={item.id} className="flex items-center justify-between text-sm">
-                          <div>
-                            <p className="font-medium text-foreground">{item.ticket_categories?.name}</p>
-                            <p className="text-xs text-muted-foreground">{item.quantity}x {formatPrice(item.unit_price)}</p>
-                          </div>
-                          <div className="flex items-center gap-2 flex-wrap justify-end">
-                            {item.tickets?.map((t: any) => (
-                              <div key={t.id} className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <QrCode className="w-3 h-3" />
-                                <span className={t.status === "active" ? "text-available" : "text-muted-foreground"}>{t.status}</span>
-                              </div>
-                            ))}
-                          </div>
+                  </div>
+                  <div className="min-w-[140px]">
+                    <Label className="text-xs text-muted-foreground">Status</Label>
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border border-border bg-muted/50 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring focus:bg-background transition-colors">
+                      {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="min-w-[130px]">
+                    <Label className="text-xs text-muted-foreground">Dari Tanggal</Label>
+                    <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
+                  </div>
+                  <div className="min-w-[130px]">
+                    <Label className="text-xs text-muted-foreground">Sampai Tanggal</Label>
+                    <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
+                  </div>
+                  {hasActiveFilters && (
+                    <button onClick={clearFilters} className="flex items-center gap-1 px-3 py-2 rounded-xl bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors h-10">
+                      <X className="w-3 h-3" /> Reset
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-3">{filteredOrders.length} pesanan ditemukan</p>
+              </div>
+
+              {ticketsLoading ? (
+                <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+              ) : filteredOrders.length === 0 ? (
+                <div className="text-center py-20 rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-muted mb-4">
+                    <Ticket className="w-7 h-7 text-muted-foreground" />
+                  </div>
+                  <p className="text-foreground font-medium mb-1">{orders.length === 0 ? "Belum ada tiket" : "Tidak ada pesanan yang cocok"}</p>
+                  <p className="text-sm text-muted-foreground">{orders.length === 0 ? "Tiket yang kamu beli akan muncul di sini" : "Coba ubah filter pencarian"}</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredOrders.map((order: any, i: number) => (
+                    <motion.div
+                      key={order.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: i * 0.05 }}
+                      className="rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-shadow"
+                    >
+                      <div className="p-4 md:p-5 bg-muted/30 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xs text-muted-foreground font-mono">#{order.order_number}</span>
+                          <p className="text-sm font-semibold text-foreground">{formatDateShort(order.created_at)}</p>
                         </div>
-                      ))}
-                      <div className="pt-2 border-t border-border flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Total</span>
-                        <span className="font-bold text-price">{formatPrice(order.total_amount)}</span>
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${statusBadge(order.status)}`}>
+                          {order.status}
+                        </span>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+                      <div className="p-4 md:p-5 space-y-3">
+                        {order.order_items?.map((item: any) => (
+                          <div key={item.id} className="flex items-center justify-between text-sm">
+                            <div>
+                              <p className="font-medium text-foreground">{item.ticket_categories?.name}</p>
+                              <p className="text-xs text-muted-foreground">{item.quantity}x {formatPrice(item.unit_price)}</p>
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap justify-end">
+                              {item.tickets?.map((t: any) => (
+                                <div key={t.id} className="flex items-center gap-1 text-xs">
+                                  <QrCode className="w-3 h-3 text-muted-foreground" />
+                                  <span className={t.status === "active" ? "text-available font-medium" : "text-muted-foreground"}>{t.status}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                        <div className="pt-3 border-t border-border flex justify-between items-center">
+                          <span className="text-sm text-muted-foreground">Total</span>
+                          <span className="font-bold text-price text-base">{formatPrice(order.total_amount)}</span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </motion.div>
       </div>
       <Footer />
     </div>
