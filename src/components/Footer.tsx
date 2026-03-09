@@ -44,7 +44,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-8 pt-6 border-t border-navbar-foreground/10 text-center text-sm text-navbar-foreground/50">
-          <p>&copy; 2026 Tiketku. Semua hak dilindungi.</p>
+          <p>&copy; 2026 Ditiketin. Semua hak dilindungi.</p>
         </div>
       </div>
     </footer>
