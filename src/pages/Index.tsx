@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import BannerCarousel from "@/components/BannerCarousel";
 import EventSection from "@/components/EventSection";
+import EventCard from "@/components/EventCard";
 import AttractionSection from "@/components/AttractionSection";
 import DestinationSection from "@/components/DestinationSection";
 import Footer from "@/components/Footer";
@@ -181,8 +182,5 @@ const Index = () => {
     </div>
   );
 };
-
-// Inline import for grid usage
-import EventCard from "@/components/EventCard";
 
 export default Index;
