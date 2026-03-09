@@ -35,7 +35,7 @@ const LoginPage = () => {
           <div className="bg-card rounded-xl border border-border p-8">
             <div className="text-center mb-6">
               <h1 className="text-2xl font-bold text-foreground mb-1">Masuk</h1>
-              <p className="text-sm text-muted-foreground">Masuk ke akun Tiketku kamu</p>
+              <p className="text-sm text-muted-foreground">Masuk ke akun Ditiketin kamu</p>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">

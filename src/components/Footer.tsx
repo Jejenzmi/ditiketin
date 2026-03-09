@@ -7,8 +7,8 @@ const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center mb-4">
-              <span className="text-navbar-foreground text-xl font-bold">Tiket</span>
-              <span className="bg-primary text-primary-foreground text-xl font-bold px-1.5 py-0.5 rounded">ku</span>
+              <span className="text-navbar-foreground text-xl font-bold">Di</span>
+              <span className="bg-primary text-primary-foreground text-xl font-bold px-1.5 py-0.5 rounded">tiketin</span>
             </div>
             <p className="text-sm text-navbar-foreground/70">
               Platform tiket event dan atraksi terpercaya di Indonesia.
@@ -36,7 +36,7 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-3 text-sm">Event Organizer</h4>
             <ul className="space-y-2 text-sm text-navbar-foreground/70">
-              <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Buat Event</Link></li>
+              <li><Link to="/dashboard" className="hover:text-navbar-foreground transition-colors">Buat Event</Link></li>
               <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Harga</Link></li>
               <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Panduan EO</Link></li>
             </ul>
@@ -44,7 +44,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-8 pt-6 border-t border-navbar-foreground/10 text-center text-sm text-navbar-foreground/50">
-          <p>&copy; 2026 Tiketku. Semua hak dilindungi.</p>
+          <p>&copy; 2026 Ditiketin. Semua hak dilindungi.</p>
         </div>
       </div>
     </footer>
