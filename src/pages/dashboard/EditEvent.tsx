@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import ImageUpload from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -164,8 +165,10 @@ const EditEvent = () => {
             <Input type="number" value={form.max_price} onChange={(e) => updateField("max_price", Number(e.target.value))} className="mt-1" />
           </div>
           <div className="sm:col-span-2">
-            <Label className="text-sm text-foreground">URL Gambar</Label>
-            <Input value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} className="mt-1" />
+            <Label className="text-sm text-foreground">Gambar Event</Label>
+            <div className="mt-1">
+              <ImageUpload value={form.image_url} onChange={(url) => updateField("image_url", url)} />
+            </div>
           </div>
           <div>
             <Label className="text-sm text-foreground">Status</Label>
