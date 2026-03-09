@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizerEvents, useDeleteEvent } from "@/lib/organizer";
 import { Link } from "react-router-dom";
-import { Plus, Pencil, Trash2, Eye } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, Users } from "lucide-react";
 import { formatPrice } from "@/lib/events";
 import { toast } from "sonner";
 
@@ -66,6 +66,9 @@ const EventsList = () => {
                       <div className="flex items-center justify-end gap-1">
                         <Link to={`/event/${event.slug}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Lihat">
                           <Eye className="w-4 h-4" />
+                        </Link>
+                        <Link to={`/dashboard/events/${event.id}/attendees`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Daftar Check-in">
+                          <Users className="w-4 h-4" />
                         </Link>
                         <Link to={`/dashboard/events/edit/${event.id}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Edit">
                           <Pencil className="w-4 h-4" />

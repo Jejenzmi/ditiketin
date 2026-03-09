@@ -20,6 +20,7 @@ import CreateEvent from "./pages/dashboard/CreateEvent";
 import EditEvent from "./pages/dashboard/EditEvent";
 import Analytics from "./pages/dashboard/Analytics";
 import ScannerPage from "./pages/dashboard/ScannerPage";
+import AttendeeList from "./pages/dashboard/AttendeeList";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ const App = () => (
               <Route path="events/create" element={<CreateEvent />} />
               <Route path="events/edit/:id" element={<EditEvent />} />
               <Route path="scanner" element={<ScannerPage />} />
+              <Route path="events/:id/attendees" element={<AttendeeList />} />
               <Route path="analytics" element={<Analytics />} />
             </Route>
             <Route path="*" element={<NotFound />} />
