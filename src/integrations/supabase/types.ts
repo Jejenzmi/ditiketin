@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           category: Database["public"]["Enums"]["event_category"]
           city: string
+          country: string
           created_at: string
           description: string | null
           event_date: string
@@ -35,6 +36,7 @@ export type Database = {
           slug: string
           status: Database["public"]["Enums"]["event_status"]
           title: string
+          type: Database["public"]["Enums"]["event_type"]
           updated_at: string
           venue_address: string | null
           venue_name: string
@@ -42,6 +44,7 @@ export type Database = {
         Insert: {
           category?: Database["public"]["Enums"]["event_category"]
           city: string
+          country?: string
           created_at?: string
           description?: string | null
           event_date: string
@@ -59,6 +62,7 @@ export type Database = {
           slug: string
           status?: Database["public"]["Enums"]["event_status"]
           title: string
+          type?: Database["public"]["Enums"]["event_type"]
           updated_at?: string
           venue_address?: string | null
           venue_name: string
@@ -66,6 +70,7 @@ export type Database = {
         Update: {
           category?: Database["public"]["Enums"]["event_category"]
           city?: string
+          country?: string
           created_at?: string
           description?: string | null
           event_date?: string
@@ -83,6 +88,7 @@ export type Database = {
           slug?: string
           status?: Database["public"]["Enums"]["event_status"]
           title?: string
+          type?: Database["public"]["Enums"]["event_type"]
           updated_at?: string
           venue_address?: string | null
           venue_name?: string
@@ -189,6 +195,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       ticket_categories: {
         Row: {
@@ -329,6 +365,7 @@ export type Database = {
         | "published"
         | "cancelled"
         | "completed"
+      event_type: "event" | "atraksi"
       order_status: "pending" | "paid" | "expired" | "refunded" | "cancelled"
       ticket_status: "active" | "checked_in" | "cancelled" | "expired"
     }
@@ -474,6 +511,7 @@ export const Constants = {
         "cancelled",
         "completed",
       ],
+      event_type: ["event", "atraksi"],
       order_status: ["pending", "paid", "expired", "refunded", "cancelled"],
       ticket_status: ["active", "checked_in", "cancelled", "expired"],
     },
