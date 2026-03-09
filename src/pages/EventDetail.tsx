@@ -1,13 +1,13 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users } from "lucide-react";
+import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users, Share2, Heart, ArrowLeft, Loader2 } from "lucide-react";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { useEvent, useTicketCategories, formatPrice, formatDate, formatTime } from "@/lib/events";
+import { useEvent, useTicketCategories, formatPrice, formatDate, formatTime, formatDateShort, categoryLabels } from "@/lib/events";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 const EventDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -25,43 +25,32 @@ const EventDetail = () => {
     });
   };
 
-  const totalAmount = categories?.reduce((sum, cat) => {
-    return sum + (quantities[cat.id] || 0) * cat.price;
-  }, 0) || 0;
-
+  const totalAmount = categories?.reduce((sum, cat) => sum + (quantities[cat.id] || 0) * cat.price, 0) || 0;
   const totalTickets = Object.values(quantities).reduce((a, b) => a + b, 0);
 
   const handleCheckout = () => {
     if (!user) { toast.error("Silakan login terlebih dahulu"); navigate("/login"); return; }
     if (!event || !categories) return;
-
     const items = categories
       .filter((cat) => (quantities[cat.id] || 0) > 0)
-      .map((cat) => ({
-        categoryId: cat.id,
-        categoryName: cat.name,
-        price: cat.price,
-        quantity: quantities[cat.id],
-      }));
+      .map((cat) => ({ categoryId: cat.id, categoryName: cat.name, price: cat.price, quantity: quantities[cat.id] }));
+    navigate("/checkout", { state: { eventId: event.id, eventTitle: event.title, eventSlug: event.slug, items, totalAmount } });
+  };
 
-    navigate("/checkout", {
-      state: {
-        eventId: event.id,
-        eventTitle: event.title,
-        eventSlug: event.slug,
-        items,
-        totalAmount,
-      },
-    });
+  const handleShare = async () => {
+    try {
+      await navigator.share({ title: event?.title, url: window.location.href });
+    } catch {
+      navigator.clipboard.writeText(window.location.href);
+      toast.success("Link disalin!");
+    }
   };
 
   if (eventLoading) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+        <div className="flex items-center justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       </div>
     );
   }
@@ -70,8 +59,9 @@ const EventDetail = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="flex items-center justify-center py-20">
-          <p className="text-muted-foreground">Acara tidak ditemukan</p>
+        <div className="flex flex-col items-center justify-center py-32 gap-3">
+          <p className="text-muted-foreground text-lg">Acara tidak ditemukan</p>
+          <Link to="/" className="text-sm text-primary font-medium hover:underline">Kembali ke Beranda</Link>
         </div>
       </div>
     );
@@ -81,94 +71,182 @@ const EventDetail = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      {/* Breadcrumb */}
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center gap-1.5 text-xs md:text-sm text-muted-foreground flex-wrap">
-          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
-          <ChevronRight className="w-3 h-3" />
-          <Link to="/search" className="hover:text-foreground transition-colors">Event</Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-foreground font-medium">{event.title.toUpperCase()}</span>
+      {/* Hero Image */}
+      <div className="relative w-full overflow-hidden bg-secondary">
+        <div className="aspect-[16/6] md:aspect-[16/5] relative">
+          <img
+            src={event.image_url || "/placeholder.svg"}
+            alt={event.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-secondary/80 via-transparent to-transparent" />
         </div>
-      </div>
 
-      {/* Event Header */}
-      <div className="container mx-auto px-4 mb-4 md:mb-6">
-        <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-2">
-          {event.title.toUpperCase()}
-        </h1>
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <MapPin className="w-4 h-4 text-primary" />
-          <span className="text-sm">{event.venue_name}, {event.city}</span>
-        </div>
-      </div>
-
-      {/* Event Image */}
-      <div className="container mx-auto px-4 mb-6 md:mb-8">
-        <div className="flex justify-center">
-          <img src={event.image_url || "/placeholder.svg"} alt={event.title} className="max-w-2xl w-full rounded-lg" />
-        </div>
-      </div>
-
-      {/* Content Grid */}
-      <div className="container mx-auto px-4 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
-          {/* Left: Description */}
-          <div className="lg:col-span-2">
-            <div className="mb-6 md:mb-8">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-1 h-6 bg-primary rounded-full" />
-                <h2 className="text-lg md:text-xl font-bold text-foreground">Tentang Event Ini</h2>
+        {/* Floating info on hero */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <div className="container mx-auto px-4 pb-6 md:pb-10">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              {/* Back + breadcrumb */}
+              <div className="flex items-center gap-2 text-white/60 text-xs mb-4">
+                <Link to="/" className="hover:text-white flex items-center gap-1 transition-colors">
+                  <ArrowLeft className="w-3 h-3" /> Home
+                </Link>
+                <ChevronRight className="w-3 h-3" />
+                <Link to="/search" className="hover:text-white transition-colors">Event</Link>
+                <ChevronRight className="w-3 h-3" />
+                <span className="text-white/80">{event.title}</span>
               </div>
-              <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">{event.description}</p>
+
+              {/* Tags */}
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
+                  <Calendar className="w-3 h-3" /> {formatDateShort(event.event_date)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
+                  <MapPin className="w-3 h-3" /> {event.city}
+                </span>
+                <span className="inline-flex items-center text-xs font-medium text-primary-foreground bg-primary/80 backdrop-blur-sm px-3 py-1 rounded-full">
+                  {categoryLabels[event.category] || event.category}
+                </span>
+              </div>
+
+              <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight max-w-3xl">
+                {event.title}
+              </h1>
+
+              {event.short_description && (
+                <p className="text-sm md:text-base text-white/60 mt-2 max-w-xl line-clamp-2">{event.short_description}</p>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick info bar */}
+      <div className="border-b border-border bg-card">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between py-3 gap-4 overflow-x-auto scrollbar-hide">
+            <div className="flex items-center gap-6 shrink-0">
+              <div className="flex items-center gap-2 text-sm">
+                <Calendar className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-foreground font-medium">{formatDate(event.event_date)}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <Clock className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-foreground font-medium">
+                  {formatTime(event.event_date)}{event.event_end_date && ` - ${formatTime(event.event_end_date)}`} WIB
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <MapPin className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-foreground font-medium">{event.venue_name}</span>
+              </div>
             </div>
-
-            <div className="bg-card rounded-lg border border-border p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-1 h-6 bg-primary rounded-full" />
-                <h2 className="text-lg md:text-xl font-bold text-foreground">Info Event</h2>
-              </div>
-              <div className="space-y-3 text-sm">
-                <div className="flex items-start gap-3"><Calendar className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{formatDate(event.event_date)}</span></div>
-                <div className="flex items-start gap-3"><Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{formatTime(event.event_date)}{event.event_end_date && ` - ${formatTime(event.event_end_date)}`} WIB</span></div>
-                <div className="flex items-start gap-3"><MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{event.venue_name}, {event.venue_address || event.city}</span></div>
-                <div className="flex items-start gap-3"><Users className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{event.organizer_name}</span></div>
-              </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button onClick={handleShare} className="p-2 rounded-xl border border-border hover:bg-muted transition-all text-muted-foreground hover:text-foreground">
+                <Share2 className="w-4 h-4" />
+              </button>
+              <button className="p-2 rounded-xl border border-border hover:bg-muted transition-all text-muted-foreground hover:text-destructive">
+                <Heart className="w-4 h-4" />
+              </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="container mx-auto px-4 py-8 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left: Description & Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="lg:col-span-2 space-y-8"
+          >
+            {/* Description */}
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-1 h-7 bg-primary rounded-full" />
+                <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">Tentang Event Ini</h2>
+              </div>
+              <div className="bg-card rounded-2xl border border-border p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+                  {event.description || "Deskripsi belum tersedia."}
+                </p>
+              </div>
+            </div>
+
+            {/* Event Info */}
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-1 h-7 bg-primary rounded-full" />
+                <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">Detail Event</h2>
+              </div>
+              <div className="bg-card rounded-2xl border border-border p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <InfoItem icon={Calendar} label="Tanggal" value={formatDate(event.event_date)} />
+                  <InfoItem icon={Clock} label="Waktu" value={`${formatTime(event.event_date)}${event.event_end_date ? ` - ${formatTime(event.event_end_date)}` : ""} WIB`} />
+                  <InfoItem icon={MapPin} label="Lokasi" value={`${event.venue_name}${event.venue_address ? `, ${event.venue_address}` : ""}, ${event.city}`} />
+                  <InfoItem icon={Users} label="Penyelenggara" value={event.organizer_name} />
+                </div>
+              </div>
+            </div>
+          </motion.div>
 
           {/* Right: Ticket Selection */}
-          <div className="lg:col-span-1">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            className="lg:col-span-1"
+          >
             <div className="lg:sticky lg:top-20">
-              <div className="bg-card rounded-lg border border-border overflow-hidden">
-                <div className="p-4 bg-navbar">
-                  <h2 className="text-base md:text-lg font-bold text-navbar-foreground">Pilih Tiket</h2>
+              <div className="bg-card rounded-2xl border border-border overflow-hidden" style={{ boxShadow: "var(--shadow-card)" }}>
+                <div className="p-5 bg-secondary">
+                  <h2 className="text-base md:text-lg font-bold text-secondary-foreground tracking-tight">Pilih Tiket</h2>
+                  {event.min_price !== undefined && event.min_price > 0 && (
+                    <p className="text-xs text-secondary-foreground/60 mt-0.5">Mulai dari {formatPrice(event.min_price)}</p>
+                  )}
                 </div>
 
                 {catLoading ? (
-                  <div className="p-6 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-                ) : (
+                  <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                ) : categories && categories.length > 0 ? (
                   <div className="divide-y divide-border">
-                    {categories?.map((cat) => {
+                    {categories.map((cat) => {
                       const remaining = cat.quota - cat.sold;
                       const isSoldOut = remaining <= 0;
                       const qty = quantities[cat.id] || 0;
                       return (
-                        <div key={cat.id} className="p-4">
-                          <div className="mb-1">
-                            <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
-                            {cat.description && <p className="text-xs text-muted-foreground">{cat.description}</p>}
-                          </div>
-                          <p className="text-sm font-bold text-price mb-2">{formatPrice(cat.price)}</p>
-                          <div className="flex items-center justify-between">
-                            <span className={`text-xs ${isSoldOut ? "text-destructive" : remaining <= 20 ? "text-price" : "text-available"}`}>
-                              {isSoldOut ? "Habis" : `Sisa ${remaining}`}
-                            </span>
+                        <div key={cat.id} className="p-4 hover:bg-muted/30 transition-colors">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
+                              {cat.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{cat.description}</p>}
+                              <p className="text-sm font-bold text-price mt-1.5">{formatPrice(cat.price)}</p>
+                              <span className={`text-[10px] font-medium mt-1 inline-block px-2 py-0.5 rounded-full ${isSoldOut ? "text-destructive bg-destructive/10" : remaining <= 20 ? "text-price bg-price/10" : "text-available bg-available/10"}`}>
+                                {isSoldOut ? "Habis" : `Sisa ${remaining}`}
+                              </span>
+                            </div>
                             {!isSoldOut && (
-                              <div className="flex items-center gap-2">
-                                <button onClick={() => updateQty(cat.id, -1)} disabled={qty === 0} className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"><Minus className="w-3.5 h-3.5" /></button>
-                                <span className="w-6 text-center text-sm font-semibold text-foreground">{qty}</span>
-                                <button onClick={() => updateQty(cat.id, 1)} disabled={qty >= Math.min(10, remaining)} className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"><Plus className="w-3.5 h-3.5" /></button>
+                              <div className="flex items-center gap-1.5 shrink-0 mt-1">
+                                <button
+                                  onClick={() => updateQty(cat.id, -1)}
+                                  disabled={qty === 0}
+                                  className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-muted transition-all"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="w-7 text-center text-sm font-bold text-foreground">{qty}</span>
+                                <button
+                                  onClick={() => updateQty(cat.id, 1)}
+                                  disabled={qty >= Math.min(10, remaining)}
+                                  className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-muted transition-all"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             )}
                           </div>
@@ -176,22 +254,38 @@ const EventDetail = () => {
                       );
                     })}
                   </div>
+                ) : (
+                  <div className="p-6 text-center text-sm text-muted-foreground">Belum ada tiket tersedia</div>
                 )}
 
+                {/* Summary & CTA */}
                 {totalTickets > 0 && (
-                  <div className="p-4 border-t border-border space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">{totalTickets} tiket</span>
-                      <span className="text-lg font-bold text-price">{formatPrice(totalAmount)}</span>
+                  <div className="p-5 border-t border-border bg-muted/30 space-y-4">
+                    <div className="space-y-1.5">
+                      {categories?.filter((c) => (quantities[c.id] || 0) > 0).map((cat) => (
+                        <div key={cat.id} className="flex justify-between text-xs text-muted-foreground">
+                          <span>{cat.name} × {quantities[cat.id]}</span>
+                          <span>{formatPrice(cat.price * quantities[cat.id])}</span>
+                        </div>
+                      ))}
                     </div>
-                    <Button onClick={handleCheckout} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+                    <div className="flex justify-between items-center pt-2 border-t border-border">
+                      <div>
+                        <span className="text-xs text-muted-foreground">{totalTickets} tiket</span>
+                        <p className="text-lg font-bold text-price">{formatPrice(totalAmount)}</p>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={handleCheckout}
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl h-12 text-sm shadow-md shadow-primary/20 transition-all"
+                    >
                       Beli Sekarang
                     </Button>
                   </div>
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -199,5 +293,17 @@ const EventDetail = () => {
     </div>
   );
 };
+
+const InfoItem = ({ icon: Icon, label, value }: { icon: any; label: string; value: string }) => (
+  <div className="flex items-start gap-3">
+    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+      <Icon className="w-4 h-4 text-primary" />
+    </div>
+    <div>
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{label}</p>
+      <p className="text-sm text-foreground font-medium mt-0.5">{value}</p>
+    </div>
+  </div>
+);
 
 export default EventDetail;
