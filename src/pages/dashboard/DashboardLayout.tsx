@@ -1,12 +1,13 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const navItems = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Event Saya", path: "/dashboard/events", icon: List },
   { label: "Buat Event", path: "/dashboard/events/create", icon: CalendarPlus },
+  { label: "Scanner", path: "/dashboard/scanner", icon: ScanLine },
   { label: "Analytics", path: "/dashboard/analytics", icon: BarChart3 },
 ];
 
