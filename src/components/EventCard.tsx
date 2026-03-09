@@ -7,54 +7,49 @@ interface EventCardProps {
 }
 
 const EventCard = ({ event }: EventCardProps) => {
-  const hasTickets = true;
-
   return (
     <Link to={`/event/${event.slug}`} className="group block">
-      <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow border border-border">
+      <div className="bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-all duration-300" style={{ boxShadow: "var(--shadow-card)" }}>
         {/* Image */}
-        <div className="aspect-[4/3] overflow-hidden">
+        <div className="aspect-[3/2] overflow-hidden relative">
           <img
             src={event.image_url || "/placeholder.svg"}
             alt={event.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
           />
+          <div className="absolute top-3 left-3">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-secondary/70 backdrop-blur-sm px-2.5 py-1 rounded-full">
+              <Calendar className="w-3 h-3" />
+              {formatDateShort(event.event_date)}
+            </span>
+          </div>
         </div>
 
         {/* Content */}
         <div className="p-4">
-          {/* Location */}
-          <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
-            <MapPin className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs">{event.city}</span>
-          </div>
-
-          {/* Date */}
           <div className="flex items-center gap-1.5 text-muted-foreground mb-2">
-            <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs">{formatDateShort(event.event_date)}</span>
+            <MapPin className="w-3.5 h-3.5 text-primary" />
+            <span className="text-xs font-medium">{event.city}</span>
           </div>
 
-          {/* Title */}
-          <h3 className="font-bold text-foreground text-sm leading-snug mb-3 line-clamp-2 min-h-[2.5rem]">
-            {event.title.toUpperCase()}
+          <h3 className="font-bold text-foreground text-sm leading-snug mb-3 line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors">
+            {event.title}
           </h3>
 
-          {/* Price & Availability */}
-          <div className="flex items-end justify-between">
+          <div className="flex items-end justify-between pt-2 border-t border-border/50">
             <div>
-              {event.min_price > 0 && (
+              {event.min_price > 0 ? (
                 <>
-                  <span className="text-xs text-muted-foreground">Mulai dari</span>
-                  <p className="text-sm font-bold text-price">
-                    {formatPrice(event.min_price)}
-                  </p>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Mulai dari</span>
+                  <p className="text-sm font-bold text-price">{formatPrice(event.min_price)}</p>
                 </>
+              ) : (
+                <p className="text-sm font-bold text-available">GRATIS</p>
               )}
             </div>
-            <span className={`text-xs font-medium ${hasTickets ? "text-available" : "text-muted-foreground"}`}>
-              {hasTickets ? "Tiket Tersedia" : "Tiket Tidak Tersedia"}
+            <span className="text-[10px] font-semibold text-available bg-available/10 px-2 py-1 rounded-full">
+              Tersedia
             </span>
           </div>
         </div>
