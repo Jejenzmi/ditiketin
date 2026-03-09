@@ -39,7 +39,7 @@ export function useEvents(category?: string) {
     queryFn: async () => {
       let query = supabase.from("events").select("*").order("event_date", { ascending: true });
       if (category && category !== "semua") {
-        query = query.eq("category", category);
+        query = query.eq("category", category as any);
       }
       const { data, error } = await query;
       if (error) throw error;
