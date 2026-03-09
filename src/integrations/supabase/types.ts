@@ -14,7 +14,299 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      events: {
+        Row: {
+          category: Database["public"]["Enums"]["event_category"]
+          city: string
+          created_at: string
+          description: string | null
+          event_date: string
+          event_end_date: string | null
+          id: string
+          image_url: string | null
+          is_featured: boolean
+          latitude: number | null
+          longitude: number | null
+          max_price: number | null
+          min_price: number | null
+          organizer_id: string | null
+          organizer_name: string
+          short_description: string | null
+          slug: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          updated_at: string
+          venue_address: string | null
+          venue_name: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["event_category"]
+          city: string
+          created_at?: string
+          description?: string | null
+          event_date: string
+          event_end_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          max_price?: number | null
+          min_price?: number | null
+          organizer_id?: string | null
+          organizer_name: string
+          short_description?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title: string
+          updated_at?: string
+          venue_address?: string | null
+          venue_name: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["event_category"]
+          city?: string
+          created_at?: string
+          description?: string | null
+          event_date?: string
+          event_end_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          max_price?: number | null
+          min_price?: number | null
+          organizer_id?: string | null
+          organizer_name?: string
+          short_description?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title?: string
+          updated_at?: string
+          venue_address?: string | null
+          venue_name?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          quantity: number
+          ticket_category_id: string
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          quantity?: number
+          ticket_category_id: string
+          unit_price?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          quantity?: number
+          ticket_category_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_ticket_category_id_fkey"
+            columns: ["ticket_category_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          buyer_email: string
+          buyer_name: string
+          buyer_phone: string | null
+          created_at: string
+          event_id: string
+          expires_at: string | null
+          id: string
+          order_number: string
+          paid_at: string | null
+          platform_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          total_amount: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          buyer_email: string
+          buyer_name: string
+          buyer_phone?: string | null
+          created_at?: string
+          event_id: string
+          expires_at?: string | null
+          id?: string
+          order_number: string
+          paid_at?: string | null
+          platform_fee?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          total_amount?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          buyer_email?: string
+          buyer_name?: string
+          buyer_phone?: string | null
+          created_at?: string
+          event_id?: string
+          expires_at?: string | null
+          id?: string
+          order_number?: string
+          paid_at?: string | null
+          platform_fee?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          total_amount?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_id: string
+          id: string
+          name: string
+          price: number
+          quota: number
+          sale_end: string | null
+          sale_start: string | null
+          sold: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_id: string
+          id?: string
+          name: string
+          price?: number
+          quota?: number
+          sale_end?: string | null
+          sale_start?: string | null
+          sold?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          name?: string
+          price?: number
+          quota?: number
+          sale_end?: string | null
+          sale_start?: string | null
+          sold?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_categories_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          checked_in_at: string | null
+          checked_in_by: string | null
+          created_at: string
+          event_id: string
+          holder_name: string | null
+          id: string
+          order_item_id: string
+          qr_code: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_category_id: string
+          updated_at: string
+        }
+        Insert: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          event_id: string
+          holder_name?: string | null
+          id?: string
+          order_item_id: string
+          qr_code: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          ticket_category_id: string
+          updated_at?: string
+        }
+        Update: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          event_id?: string
+          holder_name?: string | null
+          id?: string
+          order_item_id?: string
+          qr_code?: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          ticket_category_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_ticket_category_id_fkey"
+            columns: ["ticket_category_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +315,22 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      event_category:
+        | "musik"
+        | "olahraga"
+        | "seminar"
+        | "festival"
+        | "teater"
+        | "konferensi"
+        | "lainnya"
+      event_status:
+        | "draft"
+        | "pending_approval"
+        | "published"
+        | "cancelled"
+        | "completed"
+      order_status: "pending" | "paid" | "expired" | "refunded" | "cancelled"
+      ticket_status: "active" | "checked_in" | "cancelled" | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +457,25 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      event_category: [
+        "musik",
+        "olahraga",
+        "seminar",
+        "festival",
+        "teater",
+        "konferensi",
+        "lainnya",
+      ],
+      event_status: [
+        "draft",
+        "pending_approval",
+        "published",
+        "cancelled",
+        "completed",
+      ],
+      order_status: ["pending", "paid", "expired", "refunded", "cancelled"],
+      ticket_status: ["active", "checked_in", "cancelled", "expired"],
+    },
   },
 } as const
