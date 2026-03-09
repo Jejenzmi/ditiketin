@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import ImageUpload from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Loader2 } from "lucide-react";
 
 const categories = [
   { value: "musik", label: "Musik" },
