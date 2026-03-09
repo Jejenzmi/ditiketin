@@ -1,13 +1,15 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
+import { Search, Menu, X, User, LogOut, LayoutDashboard, Sun, Moon, Monitor } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 
 const Navbar = () => {
   const [searchValue, setSearchValue] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { user, signOut } = useAuth();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -59,6 +61,15 @@ const Navbar = () => {
 
           {/* Right Section */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Theme toggle */}
+            <button
+              onClick={() => setTheme(theme === "light" ? "dark" : theme === "dark" ? "auto" : "light")}
+              className="text-navbar-foreground/60 hover:text-navbar-foreground p-2 rounded-lg hover:bg-navbar-foreground/5 transition-all"
+              title={theme === "auto" ? "Otomatis (berdasarkan waktu)" : theme === "dark" ? "Mode Gelap" : "Mode Terang"}
+            >
+              {theme === "auto" ? <Monitor className="w-4 h-4" /> : theme === "dark" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
+
             {user ? (
               <div className="hidden md:flex items-center gap-1">
                 <Link to="/dashboard" className="flex items-center gap-2 text-navbar-foreground/70 text-sm px-3 py-2 rounded-lg hover:bg-navbar-foreground/5 hover:text-navbar-foreground transition-all">
