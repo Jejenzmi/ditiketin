@@ -119,10 +119,12 @@ const CheckoutPage = () => {
         } as any);
       }
 
-      // Update sold count
-      await supabase.rpc("increment_sold" as any, { cat_id: item.categoryId, qty: item.quantity } as any).catch(() => {
-        // If RPC doesn't exist, skip
-      });
+      // Update sold count - best effort
+      try {
+        await (supabase as any).rpc("increment_sold", { cat_id: item.categoryId, qty: item.quantity });
+      } catch {
+        // skip if function doesn't exist
+      }
     }
 
     setLoading(false);
