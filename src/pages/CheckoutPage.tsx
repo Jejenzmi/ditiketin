@@ -127,6 +127,22 @@ const CheckoutPage = () => {
       }
     }
 
+    // Send purchase confirmation email
+    try {
+      await supabase.functions.invoke("send-purchase-email", {
+        body: {
+          orderNumber,
+          buyerName: form.buyer_name,
+          buyerEmail: form.buyer_email,
+          eventTitle: state.eventTitle,
+          items: state.items,
+          totalAmount: grandTotal,
+        },
+      });
+    } catch {
+      // Email is best-effort, don't block checkout
+    }
+
     setLoading(false);
     navigate("/checkout/success", {
       state: { orderNumber, eventTitle: state.eventTitle, grandTotal, items: state.items },
