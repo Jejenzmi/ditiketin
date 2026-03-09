@@ -4,7 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { formatDateShort, formatTime } from "@/lib/events";
-import { Search, Download, Users, CheckCircle, Printer, ChevronLeft } from "lucide-react";
+import { exportToExcel } from "@/lib/exportExcel";
+import { Search, Download, Users, CheckCircle, Printer, ChevronLeft, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -152,6 +153,9 @@ const AttendeeList = () => {
           {event && <p className="text-sm text-muted-foreground">{event.title}</p>}
         </div>
         <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" size="sm" onClick={() => exportToExcel(filteredAttendees, event?.title || "event")} disabled={filteredAttendees.length === 0}>
+            <FileSpreadsheet className="w-4 h-4 mr-1" /> Export Excel
+          </Button>
           <Button variant="outline" size="sm" onClick={() => handlePrintAll("label")}>
             <Printer className="w-4 h-4 mr-1" /> Print Label
           </Button>
