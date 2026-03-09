@@ -156,8 +156,10 @@ const CreateEvent = () => {
           </div>
 
           <div className="sm:col-span-2">
-            <Label className="text-sm text-foreground">URL Gambar</Label>
-            <Input value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} placeholder="https://..." className="mt-1" />
+            <Label className="text-sm text-foreground">Gambar Event</Label>
+            <div className="mt-1">
+              <ImageUpload value={form.image_url} onChange={(url) => updateField("image_url", url)} />
+            </div>
           </div>
 
           <div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,8 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { User, Ticket, Loader2, Calendar, MapPin, QrCode } from "lucide-react";
+import { User, Ticket, Loader2, QrCode, Search, X } from "lucide-react";
 import { formatPrice, formatDateShort } from "@/lib/events";
+
+const statusOptions = [
+  { value: "all", label: "Semua Status" },
+  { value: "paid", label: "Terbayar" },
+  { value: "pending", label: "Menunggu" },
+  { value: "expired", label: "Kadaluarsa" },
+  { value: "cancelled", label: "Dibatalkan" },
+  { value: "refunded", label: "Refund" },
+];
 
 const ProfilePage = () => {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -17,14 +26,19 @@ const ProfilePage = () => {
   const [tab, setTab] = useState<"profile" | "tickets">("profile");
   const [profile, setProfile] = useState({ full_name: "", phone: "" });
   const [saving, setSaving] = useState(false);
-  const [tickets, setTickets] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [ticketsLoading, setTicketsLoading] = useState(true);
+
+  // Filters
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/login");
   }, [user, authLoading, navigate]);
 
-  // Load profile
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("*").eq("user_id", user.id).single().then(({ data }) => {
@@ -32,7 +46,6 @@ const ProfilePage = () => {
     });
   }, [user]);
 
-  // Load tickets with order and event info
   useEffect(() => {
     if (!user) return;
     setTicketsLoading(true);
@@ -42,18 +55,40 @@ const ProfilePage = () => {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
-        setTickets(data || []);
+        setOrders(data || []);
         setTicketsLoading(false);
       });
   }, [user]);
 
+  const filteredOrders = useMemo(() => {
+    return orders.filter((order) => {
+      if (statusFilter !== "all" && order.status !== statusFilter) return false;
+      if (dateFrom && new Date(order.created_at) < new Date(dateFrom)) return false;
+      if (dateTo) {
+        const end = new Date(dateTo);
+        end.setHours(23, 59, 59);
+        if (new Date(order.created_at) > end) return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const matchOrder = order.order_number?.toLowerCase().includes(q);
+        const matchItem = order.order_items?.some((item: any) =>
+          item.ticket_categories?.name?.toLowerCase().includes(q) ||
+          item.tickets?.some((t: any) => t.holder_name?.toLowerCase().includes(q))
+        );
+        if (!matchOrder && !matchItem) return false;
+      }
+      return true;
+    });
+  }, [orders, statusFilter, searchQuery, dateFrom, dateTo]);
+
+  const hasActiveFilters = statusFilter !== "all" || searchQuery || dateFrom || dateTo;
+  const clearFilters = () => { setStatusFilter("all"); setSearchQuery(""); setDateFrom(""); setDateTo(""); };
+
   const handleSaveProfile = async () => {
     if (!user) return;
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({
-      full_name: profile.full_name,
-      phone: profile.phone,
-    }).eq("user_id", user.id);
+    const { error } = await supabase.from("profiles").update({ full_name: profile.full_name, phone: profile.phone }).eq("user_id", user.id);
     setSaving(false);
     if (error) toast.error("Gagal menyimpan profil");
     else toast.success("Profil berhasil disimpan");
@@ -67,7 +102,6 @@ const ProfilePage = () => {
       <div className="container mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold text-foreground mb-6">Akun Saya</h1>
 
-        {/* Tabs */}
         <div className="flex gap-1 mb-6 border-b border-border">
           <button onClick={() => setTab("profile")} className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${tab === "profile" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             <User className="w-4 h-4" /> Profil
@@ -104,17 +138,50 @@ const ProfilePage = () => {
 
         {tab === "tickets" && (
           <div>
+            {/* Filters */}
+            <div className="bg-card rounded-xl border border-border p-4 mb-4">
+              <div className="flex flex-wrap gap-3 items-end">
+                <div className="flex-1 min-w-[180px]">
+                  <Label className="text-xs text-muted-foreground">Cari</Label>
+                  <div className="relative mt-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="No. order, nama tiket..." className="pl-9" />
+                  </div>
+                </div>
+                <div className="min-w-[140px]">
+                  <Label className="text-xs text-muted-foreground">Status</Label>
+                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary">
+                    {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
+                <div className="min-w-[130px]">
+                  <Label className="text-xs text-muted-foreground">Dari Tanggal</Label>
+                  <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1" />
+                </div>
+                <div className="min-w-[130px]">
+                  <Label className="text-xs text-muted-foreground">Sampai Tanggal</Label>
+                  <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1" />
+                </div>
+                {hasActiveFilters && (
+                  <button onClick={clearFilters} className="flex items-center gap-1 px-3 py-2 rounded-lg bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors h-10">
+                    <X className="w-3 h-3" /> Reset
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">{filteredOrders.length} pesanan ditemukan</p>
+            </div>
+
             {ticketsLoading ? (
               <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-            ) : tickets.length === 0 ? (
+            ) : filteredOrders.length === 0 ? (
               <div className="text-center py-16 bg-card rounded-xl border border-border">
                 <Ticket className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground mb-1">Belum ada tiket</p>
-                <p className="text-sm text-muted-foreground">Tiket yang kamu beli akan muncul di sini</p>
+                <p className="text-muted-foreground mb-1">{orders.length === 0 ? "Belum ada tiket" : "Tidak ada pesanan yang cocok"}</p>
+                <p className="text-sm text-muted-foreground">{orders.length === 0 ? "Tiket yang kamu beli akan muncul di sini" : "Coba ubah filter pencarian"}</p>
               </div>
             ) : (
               <div className="space-y-4">
-                {tickets.map((order: any) => (
+                {filteredOrders.map((order: any) => (
                   <div key={order.id} className="bg-card rounded-xl border border-border overflow-hidden">
                     <div className="p-4 bg-muted/30 border-b border-border flex flex-wrap items-center justify-between gap-2">
                       <div>
@@ -132,7 +199,7 @@ const ProfilePage = () => {
                             <p className="font-medium text-foreground">{item.ticket_categories?.name}</p>
                             <p className="text-xs text-muted-foreground">{item.quantity}x {formatPrice(item.unit_price)}</p>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap justify-end">
                             {item.tickets?.map((t: any) => (
                               <div key={t.id} className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <QrCode className="w-3 h-3" />
