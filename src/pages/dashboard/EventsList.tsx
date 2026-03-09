@@ -67,6 +67,9 @@ const EventsList = () => {
                         <Link to={`/event/${event.slug}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Lihat">
                           <Eye className="w-4 h-4" />
                         </Link>
+                        <Link to={`/dashboard/events/${event.id}/attendees`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Daftar Check-in">
+                          <Users className="w-4 h-4" />
+                        </Link>
                         <Link to={`/dashboard/events/edit/${event.id}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Edit">
                           <Pencil className="w-4 h-4" />
                         </Link>
