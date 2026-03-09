@@ -1,17 +1,21 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users } from "lucide-react";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useEvent, useTicketCategories, formatPrice, formatDate, formatTime } from "@/lib/events";
+import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 const EventDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: event, isLoading: eventLoading } = useEvent(slug || "");
   const { data: categories, isLoading: catLoading } = useTicketCategories(event?.id || "");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const updateQty = (catId: string, delta: number) => {
     setQuantities((prev) => {
@@ -26,6 +30,30 @@ const EventDetail = () => {
   }, 0) || 0;
 
   const totalTickets = Object.values(quantities).reduce((a, b) => a + b, 0);
+
+  const handleCheckout = () => {
+    if (!user) { toast.error("Silakan login terlebih dahulu"); navigate("/login"); return; }
+    if (!event || !categories) return;
+
+    const items = categories
+      .filter((cat) => (quantities[cat.id] || 0) > 0)
+      .map((cat) => ({
+        categoryId: cat.id,
+        categoryName: cat.name,
+        price: cat.price,
+        quantity: quantities[cat.id],
+      }));
+
+    navigate("/checkout", {
+      state: {
+        eventId: event.id,
+        eventTitle: event.title,
+        eventSlug: event.slug,
+        items,
+        totalAmount,
+      },
+    });
+  };
 
   if (eventLoading) {
     return (
@@ -78,11 +106,7 @@ const EventDetail = () => {
       {/* Event Image */}
       <div className="container mx-auto px-4 mb-6 md:mb-8">
         <div className="flex justify-center">
-          <img
-            src={event.image_url || "/placeholder.svg"}
-            alt={event.title}
-            className="max-w-2xl w-full rounded-lg"
-          />
+          <img src={event.image_url || "/placeholder.svg"} alt={event.title} className="max-w-2xl w-full rounded-lg" />
         </div>
       </div>
 
@@ -96,34 +120,19 @@ const EventDetail = () => {
                 <div className="w-1 h-6 bg-primary rounded-full" />
                 <h2 className="text-lg md:text-xl font-bold text-foreground">Tentang Event Ini</h2>
               </div>
-              <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
-                {event.description}
-              </p>
+              <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">{event.description}</p>
             </div>
 
-            {/* Event Info */}
             <div className="bg-card rounded-lg border border-border p-4 md:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-1 h-6 bg-primary rounded-full" />
                 <h2 className="text-lg md:text-xl font-bold text-foreground">Info Event</h2>
               </div>
               <div className="space-y-3 text-sm">
-                <div className="flex items-start gap-3">
-                  <Calendar className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span className="text-foreground">{formatDate(event.event_date)}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span className="text-foreground">{formatTime(event.event_date)}{event.event_end_date && ` - ${formatTime(event.event_end_date)}`} WIB</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span className="text-foreground">{event.venue_name}, {event.venue_address || event.city}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Users className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span className="text-foreground">{event.organizer_name}</span>
-                </div>
+                <div className="flex items-start gap-3"><Calendar className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{formatDate(event.event_date)}</span></div>
+                <div className="flex items-start gap-3"><Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{formatTime(event.event_date)}{event.event_end_date && ` - ${formatTime(event.event_end_date)}`} WIB</span></div>
+                <div className="flex items-start gap-3"><MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{event.venue_name}, {event.venue_address || event.city}</span></div>
+                <div className="flex items-start gap-3"><Users className="w-4 h-4 text-primary mt-0.5 shrink-0" /><span className="text-foreground">{event.organizer_name}</span></div>
               </div>
             </div>
           </div>
@@ -137,48 +146,29 @@ const EventDetail = () => {
                 </div>
 
                 {catLoading ? (
-                  <div className="p-6 flex justify-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                  </div>
+                  <div className="p-6 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
                 ) : (
                   <div className="divide-y divide-border">
                     {categories?.map((cat) => {
                       const remaining = cat.quota - cat.sold;
                       const isSoldOut = remaining <= 0;
                       const qty = quantities[cat.id] || 0;
-
                       return (
                         <div key={cat.id} className="p-4">
                           <div className="mb-1">
                             <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
-                            {cat.description && (
-                              <p className="text-xs text-muted-foreground">{cat.description}</p>
-                            )}
+                            {cat.description && <p className="text-xs text-muted-foreground">{cat.description}</p>}
                           </div>
-                          <p className="text-sm font-bold text-price mb-2">
-                            {formatPrice(cat.price)}
-                          </p>
+                          <p className="text-sm font-bold text-price mb-2">{formatPrice(cat.price)}</p>
                           <div className="flex items-center justify-between">
                             <span className={`text-xs ${isSoldOut ? "text-destructive" : remaining <= 20 ? "text-price" : "text-available"}`}>
                               {isSoldOut ? "Habis" : `Sisa ${remaining}`}
                             </span>
                             {!isSoldOut && (
                               <div className="flex items-center gap-2">
-                                <button
-                                  onClick={() => updateQty(cat.id, -1)}
-                                  disabled={qty === 0}
-                                  className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"
-                                >
-                                  <Minus className="w-3.5 h-3.5" />
-                                </button>
+                                <button onClick={() => updateQty(cat.id, -1)} disabled={qty === 0} className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"><Minus className="w-3.5 h-3.5" /></button>
                                 <span className="w-6 text-center text-sm font-semibold text-foreground">{qty}</span>
-                                <button
-                                  onClick={() => updateQty(cat.id, 1)}
-                                  disabled={qty >= Math.min(10, remaining)}
-                                  className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
+                                <button onClick={() => updateQty(cat.id, 1)} disabled={qty >= Math.min(10, remaining)} className="w-7 h-7 rounded border border-border flex items-center justify-center text-foreground disabled:opacity-30 hover:bg-muted transition-colors"><Plus className="w-3.5 h-3.5" /></button>
                               </div>
                             )}
                           </div>
@@ -194,7 +184,7 @@ const EventDetail = () => {
                       <span className="text-sm text-muted-foreground">{totalTickets} tiket</span>
                       <span className="text-lg font-bold text-price">{formatPrice(totalAmount)}</span>
                     </div>
-                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+                    <Button onClick={handleCheckout} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
                       Beli Sekarang
                     </Button>
                   </div>
