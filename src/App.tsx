@@ -20,6 +20,7 @@ import CreateEvent from "./pages/dashboard/CreateEvent";
 import EditEvent from "./pages/dashboard/EditEvent";
 import Analytics from "./pages/dashboard/Analytics";
 import ScannerPage from "./pages/dashboard/ScannerPage";
+import AttendeeList from "./pages/dashboard/AttendeeList";
 
 const queryClient = new QueryClient();
 
