@@ -183,7 +183,4 @@ const Index = () => {
   );
 };
 
-// Inline import for grid usage
-import EventCard from "@/components/EventCard";
-
 export default Index;
