@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizerEvents, useDeleteEvent } from "@/lib/organizer";
 import { Link } from "react-router-dom";
-import { Plus, Pencil, Trash2, Eye } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, Users } from "lucide-react";
 import { formatPrice } from "@/lib/events";
 import { toast } from "sonner";
 
