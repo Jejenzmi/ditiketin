@@ -12,6 +12,8 @@ export type Event = {
   venue_name: string;
   venue_address: string | null;
   city: string;
+  country: string;
+  type: string;
   event_date: string;
   event_end_date: string | null;
   organizer_name: string;
@@ -37,7 +39,11 @@ export function useEvents(category?: string) {
   return useQuery({
     queryKey: ["events", category],
     queryFn: async () => {
-      let query = supabase.from("events").select("*").order("event_date", { ascending: true });
+      let query = supabase
+        .from("events")
+        .select("*")
+        .eq("type", "event" as any)
+        .order("event_date", { ascending: true });
       if (category && category !== "semua") {
         query = query.eq("category", category as any);
       }
@@ -57,6 +63,53 @@ export function useFeaturedEvents() {
         .select("*")
         .eq("is_featured", true)
         .order("event_date", { ascending: true });
+      if (error) throw error;
+      return data as Event[];
+    },
+  });
+}
+
+export function useAttractions(country: string) {
+  return useQuery({
+    queryKey: ["attractions", country],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("type", "atraksi" as any)
+        .eq("country", country)
+        .order("title", { ascending: true });
+      if (error) throw error;
+      return data as Event[];
+    },
+  });
+}
+
+export function useSearchEvents(params: {
+  query?: string;
+  category?: string;
+  city?: string;
+  type?: string;
+}) {
+  return useQuery({
+    queryKey: ["search-events", params],
+    queryFn: async () => {
+      let query = supabase.from("events").select("*").order("event_date", { ascending: true });
+
+      if (params.type && params.type !== "semua") {
+        query = query.eq("type", params.type as any);
+      }
+      if (params.category && params.category !== "semua") {
+        query = query.eq("category", params.category as any);
+      }
+      if (params.city) {
+        query = query.ilike("city", `%${params.city}%`);
+      }
+      if (params.query) {
+        query = query.or(`title.ilike.%${params.query}%,short_description.ilike.%${params.query}%,city.ilike.%${params.query}%,venue_name.ilike.%${params.query}%`);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data as Event[];
     },
@@ -114,10 +167,11 @@ export function formatDate(dateStr: string): string {
 }
 
 export function formatDateShort(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-  });
+  const d = new Date(dateStr);
+  const day = d.getDate().toString().padStart(2, "0");
+  const month = d.toLocaleDateString("id-ID", { month: "short" });
+  const year = d.getFullYear().toString().slice(-2);
+  return `${day} ${month} ${year}`;
 }
 
 export function formatTime(dateStr: string): string {

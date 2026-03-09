@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { MapPin, ChevronRight, Minus, Plus } from "lucide-react";
+import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users } from "lucide-react";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -55,18 +55,18 @@ const EventDetail = () => {
 
       {/* Breadcrumb */}
       <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs md:text-sm text-muted-foreground flex-wrap">
           <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <Link to="/" className="hover:text-foreground transition-colors">Event</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3 h-3" />
+          <Link to="/search" className="hover:text-foreground transition-colors">Event</Link>
+          <ChevronRight className="w-3 h-3" />
           <span className="text-foreground font-medium">{event.title.toUpperCase()}</span>
         </div>
       </div>
 
       {/* Event Header */}
-      <div className="container mx-auto px-4 mb-6">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+      <div className="container mx-auto px-4 mb-4 md:mb-6">
+        <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-2">
           {event.title.toUpperCase()}
         </h1>
         <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -76,7 +76,7 @@ const EventDetail = () => {
       </div>
 
       {/* Event Image */}
-      <div className="container mx-auto px-4 mb-8">
+      <div className="container mx-auto px-4 mb-6 md:mb-8">
         <div className="flex justify-center">
           <img
             src={event.image_url || "/placeholder.svg"}
@@ -88,44 +88,40 @@ const EventDetail = () => {
 
       {/* Content Grid */}
       <div className="container mx-auto px-4 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           {/* Left: Description */}
           <div className="lg:col-span-2">
-            <div className="mb-8">
+            <div className="mb-6 md:mb-8">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-1 h-6 bg-primary rounded-full" />
-                <h2 className="text-xl font-bold text-foreground">Tentang Event Ini</h2>
+                <h2 className="text-lg md:text-xl font-bold text-foreground">Tentang Event Ini</h2>
               </div>
-              <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+              <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
                 {event.description}
               </p>
             </div>
 
             {/* Event Info */}
-            <div className="bg-card rounded-lg border border-border p-6">
+            <div className="bg-card rounded-lg border border-border p-4 md:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-1 h-6 bg-primary rounded-full" />
-                <h2 className="text-xl font-bold text-foreground">Info Event</h2>
+                <h2 className="text-lg md:text-xl font-bold text-foreground">Info Event</h2>
               </div>
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
-                  <span className="text-muted-foreground w-24 shrink-0">Tanggal</span>
+                  <Calendar className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <span className="text-foreground">{formatDate(event.event_date)}</span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-muted-foreground w-24 shrink-0">Waktu</span>
+                  <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <span className="text-foreground">{formatTime(event.event_date)}{event.event_end_date && ` - ${formatTime(event.event_end_date)}`} WIB</span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-muted-foreground w-24 shrink-0">Lokasi</span>
-                  <span className="text-foreground">{event.venue_name}</span>
+                  <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                  <span className="text-foreground">{event.venue_name}, {event.venue_address || event.city}</span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-muted-foreground w-24 shrink-0">Alamat</span>
-                  <span className="text-foreground">{event.venue_address || event.city}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-muted-foreground w-24 shrink-0">Organizer</span>
+                  <Users className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <span className="text-foreground">{event.organizer_name}</span>
                 </div>
               </div>
@@ -134,10 +130,10 @@ const EventDetail = () => {
 
           {/* Right: Ticket Selection */}
           <div className="lg:col-span-1">
-            <div className="sticky top-20">
+            <div className="lg:sticky lg:top-20">
               <div className="bg-card rounded-lg border border-border overflow-hidden">
                 <div className="p-4 bg-navbar">
-                  <h2 className="text-lg font-bold text-navbar-foreground">Pilih Tiket</h2>
+                  <h2 className="text-base md:text-lg font-bold text-navbar-foreground">Pilih Tiket</h2>
                 </div>
 
                 {catLoading ? (
@@ -153,13 +149,11 @@ const EventDetail = () => {
 
                       return (
                         <div key={cat.id} className="p-4">
-                          <div className="flex items-start justify-between mb-1">
-                            <div>
-                              <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
-                              {cat.description && (
-                                <p className="text-xs text-muted-foreground">{cat.description}</p>
-                              )}
-                            </div>
+                          <div className="mb-1">
+                            <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
+                            {cat.description && (
+                              <p className="text-xs text-muted-foreground">{cat.description}</p>
+                            )}
                           </div>
                           <p className="text-sm font-bold text-price mb-2">
                             {formatPrice(cat.price)}
@@ -196,8 +190,8 @@ const EventDetail = () => {
 
                 {totalTickets > 0 && (
                   <div className="p-4 border-t border-border space-y-3">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{totalTickets} tiket</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">{totalTickets} tiket</span>
                       <span className="text-lg font-bold text-price">{formatPrice(totalAmount)}</span>
                     </div>
                     <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
