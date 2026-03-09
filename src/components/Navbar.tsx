@@ -22,8 +22,8 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-14 md:h-16 gap-3">
           {/* Logo */}
           <Link to="/" className="flex items-center shrink-0">
-            <span className="text-navbar-foreground text-lg md:text-xl font-bold">Tiket</span>
-            <span className="bg-primary text-primary-foreground text-lg md:text-xl font-bold px-1.5 py-0.5 rounded">ku</span>
+            <span className="text-navbar-foreground text-lg md:text-xl font-bold">Di</span>
+            <span className="bg-primary text-primary-foreground text-lg md:text-xl font-bold px-1.5 py-0.5 rounded">tiketin</span>
           </Link>
 
           {/* Nav Links - Desktop */}

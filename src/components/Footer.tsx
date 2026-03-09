@@ -36,7 +36,7 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-3 text-sm">Event Organizer</h4>
             <ul className="space-y-2 text-sm text-navbar-foreground/70">
-              <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Buat Event</Link></li>
+              <li><Link to="/dashboard" className="hover:text-navbar-foreground transition-colors">Buat Event</Link></li>
               <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Harga</Link></li>
               <li><Link to="/" className="hover:text-navbar-foreground transition-colors">Panduan EO</Link></li>
             </ul>
