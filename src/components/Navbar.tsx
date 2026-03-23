@@ -31,9 +31,8 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center shrink-0 group">
-            <span className="text-navbar-foreground text-xl font-bold tracking-tight">Di</span>
-            <span className="bg-primary text-primary-foreground text-xl font-bold px-2 py-0.5 rounded-lg ml-0.5 group-hover:bg-primary/90 transition-colors">tiketin</span>
+          <Link to="/" className="flex items-center shrink-0">
+            <img src={logoImg} alt="Ditiketin" className="h-7" />
           </Link>
 
           {/* Nav Links - Desktop */}
