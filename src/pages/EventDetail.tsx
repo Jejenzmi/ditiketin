@@ -128,6 +128,7 @@ const EventDetail = () => {
   );
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {/* Mobile: Floating back + actions bar */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 safe-area-top">
