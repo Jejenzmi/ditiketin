@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { type Event, formatDateShort, formatPrice } from "@/lib/events";
 import { motion, AnimatePresence } from "framer-motion";
@@ -100,17 +100,6 @@ const BannerCarousel = ({ events }: BannerCarouselProps) => {
           </div>
         </div>
 
-        {/* Navigation — desktop only */}
-        {total > 1 && (
-          <div className="hidden md:block">
-            <button onClick={prev} className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10">
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-            <button onClick={next} className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10">
-              <ChevronRight className="w-5 h-5 text-white" />
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Dots */}
