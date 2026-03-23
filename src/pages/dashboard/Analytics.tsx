@@ -4,12 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { formatPrice } from "@/lib/events";
 import { useState, useMemo } from "react";
+import { DollarSign, ShoppingBag, CreditCard, CheckCircle, TrendingUp, BarChart3 } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
 } from "recharts";
 
-const COLORS = ["hsl(36,90%,50%)", "hsl(228,45%,15%)", "hsl(152,60%,42%)", "hsl(10,85%,52%)", "hsl(260,60%,50%)", "hsl(180,50%,40%)", "hsl(45,90%,55%)"];
+const COLORS = [
+  "hsl(265,65%,52%)", "hsl(25,90%,55%)", "hsl(155,65%,40%)",
+  "hsl(0,84%,60%)", "hsl(200,70%,50%)", "hsl(45,90%,50%)", "hsl(310,60%,50%)",
+];
 
 const Analytics = () => {
   const { user } = useAuth();
@@ -19,7 +24,6 @@ const Analytics = () => {
 
   const eventIds = events?.map((e) => e.id) || [];
 
-  // Fetch all checked-in tickets for trend chart
   const { data: checkedInTickets } = useQuery({
     queryKey: ["checkin-trend", eventIds, selectedEventId],
     queryFn: async () => {
@@ -28,13 +32,11 @@ const Analytics = () => {
         .select("checked_in_at, event_id, ticket_categories(name)")
         .eq("status", "checked_in" as any)
         .not("checked_in_at", "is", null);
-
       if (selectedEventId !== "all") {
         query = query.eq("event_id", selectedEventId);
       } else {
         query = query.in("event_id", eventIds);
       }
-
       const { data, error } = await query.order("checked_in_at", { ascending: true });
       if (error) throw error;
       return data || [];
@@ -42,22 +44,18 @@ const Analytics = () => {
     enabled: eventIds.length > 0,
   });
 
-  // Build hourly trend data
   const hourlyTrend = useMemo(() => {
     if (!checkedInTickets || checkedInTickets.length === 0) return [];
     const hourMap: Record<string, number> = {};
-    
     checkedInTickets.forEach((t: any) => {
       if (!t.checked_in_at) return;
       const d = new Date(t.checked_in_at);
       const key = `${d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" })} ${d.getHours().toString().padStart(2, "0")}:00`;
       hourMap[key] = (hourMap[key] || 0) + 1;
     });
-
     return Object.entries(hourMap).map(([time, count]) => ({ time, count }));
   }, [checkedInTickets]);
 
-  // Cumulative check-in data
   const cumulativeData = useMemo(() => {
     if (hourlyTrend.length === 0) return [];
     let cumulative = 0;
@@ -73,59 +71,79 @@ const Analytics = () => {
   const paidOrders = orders?.filter((o) => o.status === "paid").length || 0;
   const totalCheckedIn = checkedInTickets?.length || 0;
 
-  // Revenue by event
   const revenueByEvent = events?.map((event) => {
     const eventOrders = orders?.filter((o) => o.event_id === event.id && o.status === "paid") || [];
     const revenue = eventOrders.reduce((sum, o) => sum + o.total_amount, 0);
     return { name: event.title.length > 20 ? event.title.slice(0, 20) + "..." : event.title, revenue };
   }).filter((e) => e.revenue > 0) || [];
 
-  // Events by category
   const categoryCount: Record<string, number> = {};
   events?.forEach((e) => { categoryCount[e.category] = (categoryCount[e.category] || 0) + 1; });
   const categoryData = Object.entries(categoryCount).map(([name, value]) => ({ name, value }));
 
-  // Events by status
   const statusCount: Record<string, number> = {};
   events?.forEach((e) => { statusCount[e.status] = (statusCount[e.status] || 0) + 1; });
   const statusData = Object.entries(statusCount).map(([name, value]) => ({ name, value }));
 
+  const summaryStats = [
+    { label: "Total Pendapatan", value: formatPrice(totalRevenue), icon: DollarSign, gradient: "from-accent/20 to-accent/5", iconColor: "text-accent" },
+    { label: "Total Pesanan", value: totalOrders.toString(), icon: ShoppingBag, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
+    { label: "Pesanan Terbayar", value: paidOrders.toString(), icon: CreditCard, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Total Check-in", value: totalCheckedIn.toString(), icon: CheckCircle, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
+  ];
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-foreground mb-6">Analytics</h1>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-1">Analytics</h1>
+        <p className="text-sm text-muted-foreground mb-8">Pantau performa event kamu secara real-time</p>
+      </motion.div>
 
       {isLoading ? (
         <p className="text-muted-foreground">Memuat data...</p>
       ) : (
         <>
           {/* Summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-card rounded-xl border border-border p-5">
-              <p className="text-sm text-muted-foreground mb-1">Total Pendapatan</p>
-              <p className="text-2xl font-bold text-price">{formatPrice(totalRevenue)}</p>
-            </div>
-            <div className="bg-card rounded-xl border border-border p-5">
-              <p className="text-sm text-muted-foreground mb-1">Total Pesanan</p>
-              <p className="text-2xl font-bold text-foreground">{totalOrders}</p>
-            </div>
-            <div className="bg-card rounded-xl border border-border p-5">
-              <p className="text-sm text-muted-foreground mb-1">Pesanan Terbayar</p>
-              <p className="text-2xl font-bold text-foreground">{paidOrders}</p>
-            </div>
-            <div className="bg-card rounded-xl border border-border p-5">
-              <p className="text-sm text-muted-foreground mb-1">Total Check-in</p>
-              <p className="text-2xl font-bold text-available">{totalCheckedIn}</p>
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8">
+            {summaryStats.map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: i * 0.05 }}
+                className="bg-card rounded-2xl border border-border p-4 md:p-5 hover:border-primary/30 transition-all"
+                style={{ boxShadow: "var(--shadow-card)" }}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs md:text-sm text-muted-foreground">{stat.label}</span>
+                  <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center`}>
+                    <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
+                  </div>
+                </div>
+                <p className="text-xl md:text-2xl font-bold text-foreground tracking-tight">{stat.value}</p>
+              </motion.div>
+            ))}
           </div>
 
           {/* Check-in trend chart */}
-          <div className="bg-card rounded-xl border border-border p-5 mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <h3 className="text-sm font-semibold text-foreground">Tren Check-in per Jam</h3>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.2 }}
+            className="bg-card rounded-2xl border border-border p-5 md:p-6 mb-6"
+            style={{ boxShadow: "var(--shadow-card)" }}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                </div>
+                <h3 className="text-sm font-bold text-foreground">Tren Check-in per Jam</h3>
+              </div>
               <select
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
+                className="px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary transition-all"
               >
                 <option value="all">Semua Event</option>
                 {events?.map((ev) => (
@@ -138,80 +156,111 @@ const Analytics = () => {
                 <AreaChart data={cumulativeData}>
                   <defs>
                     <linearGradient id="checkinGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(36,90%,50%)" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(36,90%,50%)" stopOpacity={0} />
+                      <stop offset="5%" stopColor="hsl(265,65%,52%)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(265,65%,52%)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,13%,91%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(265,12%,91%)" />
                   <XAxis dataKey="time" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" height={60} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip
-                    contentStyle={{ borderRadius: 8, border: "1px solid hsl(220,13%,91%)", fontSize: 12 }}
-                    formatter={(value: number, name: string) => [
-                      value,
-                      name === "cumulative" ? "Kumulatif" : "Per Jam",
-                    ]}
+                    contentStyle={{ borderRadius: 12, border: "1px solid hsl(265,12%,91%)", fontSize: 12, background: "hsl(0,0%,100%)" }}
+                    formatter={(value: number, name: string) => [value, name === "cumulative" ? "Kumulatif" : "Per Jam"]}
                   />
-                  <Area type="monotone" dataKey="cumulative" stroke="hsl(36,90%,50%)" fill="url(#checkinGradient)" strokeWidth={2} />
-                  <Bar dataKey="count" fill="hsl(152,60%,42%)" radius={[3, 3, 0, 0]} barSize={16} />
+                  <Area type="monotone" dataKey="cumulative" stroke="hsl(265,65%,52%)" fill="url(#checkinGradient)" strokeWidth={2} />
+                  <Bar dataKey="count" fill="hsl(25,90%,55%)" radius={[4, 4, 0, 0]} barSize={16} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="flex items-center justify-center h-[200px] text-muted-foreground text-sm">
+              <div className="flex flex-col items-center justify-center h-[200px] text-muted-foreground text-sm">
+                <TrendingUp className="w-8 h-8 text-muted-foreground/30 mb-2" />
                 Belum ada data check-in
               </div>
             )}
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Revenue chart */}
             {revenueByEvent.length > 0 && (
-              <div className="bg-card rounded-xl border border-border p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-4">Pendapatan per Event</h3>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.3 }}
+                className="bg-card rounded-2xl border border-border p-5 md:p-6"
+                style={{ boxShadow: "var(--shadow-card)" }}
+              >
+                <div className="flex items-center gap-2 mb-5">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent/15 to-accent/5 flex items-center justify-center">
+                    <BarChart3 className="w-4 h-4 text-accent" />
+                  </div>
+                  <h3 className="text-sm font-bold text-foreground">Pendapatan per Event</h3>
+                </div>
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={revenueByEvent}>
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                    <Tooltip formatter={(value: number) => formatPrice(value)} />
-                    <Bar dataKey="revenue" fill="hsl(36,90%,50%)" radius={[4, 4, 0, 0]} />
+                    <Tooltip formatter={(value: number) => formatPrice(value)} contentStyle={{ borderRadius: 12, border: "1px solid hsl(265,12%,91%)", fontSize: 12 }} />
+                    <Bar dataKey="revenue" fill="hsl(265,65%,52%)" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
-              </div>
+              </motion.div>
             )}
 
             {/* Category pie */}
             {categoryData.length > 0 && (
-              <div className="bg-card rounded-xl border border-border p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-4">Event per Kategori</h3>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.35 }}
+                className="bg-card rounded-2xl border border-border p-5 md:p-6"
+                style={{ boxShadow: "var(--shadow-card)" }}
+              >
+                <h3 className="text-sm font-bold text-foreground mb-5">Event per Kategori</h3>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie data={categoryData} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({ name, value }) => `${name} (${value})`}>
                       {categoryData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
-              </div>
+              </motion.div>
             )}
 
             {/* Status breakdown */}
             {statusData.length > 0 && (
-              <div className="bg-card rounded-xl border border-border p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-4">Event per Status</h3>
-                <div className="space-y-3">
-                  {statusData.map((s) => (
-                    <div key={s.name} className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground capitalize">{s.name}</span>
-                      <span className="text-sm font-semibold text-foreground">{s.value}</span>
-                    </div>
-                  ))}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.4 }}
+                className="bg-card rounded-2xl border border-border p-5 md:p-6"
+                style={{ boxShadow: "var(--shadow-card)" }}
+              >
+                <h3 className="text-sm font-bold text-foreground mb-5">Event per Status</h3>
+                <div className="space-y-4">
+                  {statusData.map((s) => {
+                    const total = statusData.reduce((a, b) => a + b.value, 0);
+                    const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+                    return (
+                      <div key={s.name}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-sm text-muted-foreground capitalize">{s.name}</span>
+                          <span className="text-sm font-bold text-foreground">{s.value} ({pct}%)</span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
 
           {!events?.length && (
-            <div className="text-center py-16 bg-card rounded-xl border border-border mt-6">
+            <div className="text-center py-16 bg-card rounded-2xl border border-border mt-6" style={{ boxShadow: "var(--shadow-card)" }}>
+              <BarChart3 className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-muted-foreground">Belum ada data analytics. Buat event terlebih dahulu.</p>
             </div>
           )}
