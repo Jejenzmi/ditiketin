@@ -32,7 +32,7 @@ const BannerCarousel = ({ events }: BannerCarouselProps) => {
 
   return (
     <section className="relative w-full overflow-hidden bg-secondary">
-      <div className="relative aspect-[16/7] md:aspect-[16/5]">
+      <div className="relative aspect-[4/3] md:aspect-[16/5]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}

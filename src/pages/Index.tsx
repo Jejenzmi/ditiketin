@@ -69,7 +69,7 @@ const Index = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="grid grid-cols-3 gap-2 md:gap-3 -mt-5 md:-mt-6 relative z-10"
+          className="grid grid-cols-3 gap-2 md:gap-3 mt-4 md:-mt-6 relative z-10"
         >
           {[
             { icon: Zap, label: "Proses Cepat", desc: "Beli tiket dalam 30 detik", color: "text-primary" },
