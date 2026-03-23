@@ -5,8 +5,9 @@ import EventCard from "@/components/EventCard";
 import AttractionSection from "@/components/AttractionSection";
 import DestinationSection from "@/components/DestinationSection";
 import Footer from "@/components/Footer";
+import PageTransition from "@/components/PageTransition";
 import { useEvents, useFeaturedEvents, categoryLabels } from "@/lib/events";
-import { Loader2, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { Sparkles, TrendingUp, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
@@ -28,6 +29,7 @@ const Index = () => {
   const categories = ["semua", ...Object.keys(categoryLabels)];
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background pb-16 md:pb-0">
       <Navbar />
 
@@ -189,6 +191,7 @@ const Index = () => {
 
       <Footer />
     </div>
+    </PageTransition>
   );
 };
 

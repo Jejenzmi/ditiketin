@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
 import EventCard from "@/components/EventCard";
 import AttractionCard from "@/components/AttractionCard";
@@ -47,6 +48,7 @@ const SearchPage = () => {
   const hasFilters = category !== "semua" || city || type !== "semua";
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background pb-16 md:pb-0">
       <Navbar />
 
@@ -210,6 +212,7 @@ const SearchPage = () => {
 
       <Footer />
     </div>
+    </PageTransition>
   );
 };
 

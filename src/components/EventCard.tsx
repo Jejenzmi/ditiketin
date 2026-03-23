@@ -15,8 +15,11 @@ const EventCard = ({ event }: EventCardProps) => {
           <img
             src={event.image_url || "/placeholder.svg"}
             alt={event.title}
+            width={400}
+            height={267}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
+            decoding="async"
           />
           <div className="absolute top-3 left-3">
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-secondary/70 backdrop-blur-sm px-2.5 py-1 rounded-full">

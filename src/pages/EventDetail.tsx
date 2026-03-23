@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users, Share2, Heart, ArrowLeft, Loader2, Ticket, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
+import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useEvent, useTicketCategories, formatPrice, formatDate, formatTime, formatDateShort, categoryLabels } from "@/lib/events";
@@ -127,6 +128,7 @@ const EventDetail = () => {
   );
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {/* Mobile: Floating back + actions bar */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 safe-area-top">
@@ -421,6 +423,7 @@ const EventDetail = () => {
         <Footer />
       </div>
     </div>
+    </PageTransition>
   );
 };
 
