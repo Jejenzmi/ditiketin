@@ -37,10 +37,10 @@ const Index = () => {
         <BannerCarousel events={featuredEvents} />
       ) : (
         <section className="relative overflow-hidden bg-secondary py-20 md:py-28">
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(36 95% 52% / 0.3), transparent 50%), radial-gradient(circle at 80% 50%, hsl(225 35% 30% / 0.5), transparent 50%)" }} />
+          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(265 65% 52% / 0.4), transparent 50%), radial-gradient(circle at 80% 50%, hsl(25 90% 55% / 0.2), transparent 50%)" }} />
           <div className="container mx-auto px-4 relative">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-3 py-1.5 rounded-full mb-4 border border-primary/20">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent bg-accent/15 px-3 py-1.5 rounded-full mb-4 border border-accent/20">
                 <Sparkles className="w-3 h-3" /> Platform Tiket #1 di Indonesia
               </span>
               <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight tracking-tight">
@@ -51,7 +51,7 @@ const Index = () => {
                 Beli tiket konser, festival, seminar, dan atraksi wisata dengan mudah dan aman.
               </p>
               <div className="flex gap-3">
-                <Link to="/search" className="inline-flex items-center px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25">
+                <Link to="/search" className="inline-flex items-center px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/30">
                   Jelajahi Event
                 </Link>
                 <Link to="/dashboard" className="inline-flex items-center px-6 py-3 rounded-xl bg-white/10 text-white text-sm font-semibold hover:bg-white/20 transition-all border border-white/10 backdrop-blur-sm">
@@ -102,7 +102,7 @@ const Index = () => {
                   <button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
-                    className={`shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all ${activeCategory === cat ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"}`}
+                    className={`shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all ${activeCategory === cat ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"}`}
                   >
                     {cat === "semua" ? "🔥 Semua" : `${categoryIcons[cat] || "✨"} ${categoryLabels[cat]}`}
                   </button>
@@ -162,13 +162,13 @@ const Index = () => {
                 transition={{ duration: 0.5 }}
                 className="relative bg-secondary rounded-3xl p-8 md:p-14 overflow-hidden text-center"
               >
-                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 30% 50%, hsl(36 95% 52% / 0.3), transparent 50%)" }} />
+                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 30% 50%, hsl(265 65% 52% / 0.4), transparent 50%), radial-gradient(circle at 75% 60%, hsl(25 90% 55% / 0.2), transparent 40%)" }} />
                 <div className="relative">
                   <h2 className="text-2xl md:text-3xl font-bold text-white mb-3 tracking-tight">Punya Event? Jual Tiket di Ditiketin</h2>
                   <p className="text-white/60 text-sm md:text-base mb-6 max-w-md mx-auto">
                     Kelola event, jual tiket, dan pantau analytics dalam satu platform.
                   </p>
-                  <Link to="/dashboard" className="inline-flex items-center px-7 py-3.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/30">
+                  <Link to="/dashboard" className="inline-flex items-center px-7 py-3.5 rounded-xl bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition-all shadow-lg shadow-accent/30">
                     Mulai Sekarang — Gratis
                   </Link>
                 </div>
