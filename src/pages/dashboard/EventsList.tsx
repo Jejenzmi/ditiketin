@@ -1,9 +1,10 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizerEvents, useDeleteEvent } from "@/lib/organizer";
 import { Link } from "react-router-dom";
-import { Plus, Pencil, Trash2, Eye, Users } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, Users, CalendarDays, MapPin } from "lucide-react";
 import { formatPrice } from "@/lib/events";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 const EventsList = () => {
   const { user } = useAuth();
@@ -22,58 +23,88 @@ const EventsList = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Event Saya</h1>
-        <Link to="/dashboard/events/create" className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex items-center justify-between mb-8"
+      >
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Event Saya</h1>
+          <p className="text-sm text-muted-foreground mt-1">{events?.length || 0} event terdaftar</p>
+        </div>
+        <Link
+          to="/dashboard/events/create"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+        >
           <Plus className="w-4 h-4" /> Buat Event
         </Link>
-      </div>
+      </motion.div>
 
       {isLoading ? (
         <p className="text-muted-foreground">Memuat...</p>
       ) : events && events.length > 0 ? (
-        <div className="bg-card rounded-xl border border-border overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+          className="bg-card rounded-2xl border border-border overflow-hidden"
+          style={{ boxShadow: "var(--shadow-card)" }}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Event</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Kota</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Tanggal</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">Harga</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">Aksi</th>
+                <tr className="border-b border-border">
+                  <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Event</th>
+                  <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider hidden md:table-cell">Kota</th>
+                  <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider hidden md:table-cell">Tanggal</th>
+                  <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider hidden sm:table-cell">Harga</th>
+                  <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Status</th>
+                  <th className="text-right px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {events.map((event) => (
                   <tr key={event.id} className="border-b border-border last:border-b-0 hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-foreground">{event.title}</div>
-                      <div className="text-xs text-muted-foreground md:hidden">{event.city}</div>
+                    <td className="px-5 py-4">
+                      <div className="font-semibold text-foreground">{event.title}</div>
+                      <div className="text-xs text-muted-foreground md:hidden flex items-center gap-1 mt-0.5">
+                        <MapPin className="w-3 h-3" /> {event.city}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">{event.city}</td>
-                    <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
-                      {new Date(event.event_date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                    <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">
+                      <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {event.city}</span>
                     </td>
-                    <td className="px-4 py-3 text-price font-medium hidden sm:table-cell">{formatPrice(event.min_price || 0)}</td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${event.status === "published" ? "bg-green-100 text-green-700" : event.status === "draft" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-600"}`}>
+                    <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">
+                      <span className="flex items-center gap-1.5">
+                        <CalendarDays className="w-3.5 h-3.5" />
+                        {new Date(event.event_date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-accent font-semibold hidden sm:table-cell">{formatPrice(event.min_price || 0)}</td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                        event.status === "published"
+                          ? "bg-available/10 text-available"
+                          : event.status === "draft"
+                          ? "bg-accent/10 text-accent"
+                          : "bg-muted text-muted-foreground"
+                      }`}>
                         {event.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-1">
-                        <Link to={`/event/${event.slug}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Lihat">
+                        <Link to={`/event/${event.slug}`} className="p-2 rounded-xl hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary" title="Lihat">
                           <Eye className="w-4 h-4" />
                         </Link>
-                        <Link to={`/dashboard/events/${event.id}/attendees`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Daftar Check-in">
+                        <Link to={`/dashboard/events/${event.id}/attendees`} className="p-2 rounded-xl hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary" title="Daftar Check-in">
                           <Users className="w-4 h-4" />
                         </Link>
-                        <Link to={`/dashboard/events/edit/${event.id}`} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Edit">
+                        <Link to={`/dashboard/events/edit/${event.id}`} className="p-2 rounded-xl hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary" title="Edit">
                           <Pencil className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDelete(event.id, event.title)} className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive" title="Hapus">
+                        <button onClick={() => handleDelete(event.id, event.title)} className="p-2 rounded-xl hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive" title="Hapus">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -83,14 +114,22 @@ const EventsList = () => {
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       ) : (
-        <div className="text-center py-16 bg-card rounded-xl border border-border">
-          <p className="text-muted-foreground mb-3">Belum ada event</p>
-          <Link to="/dashboard/events/create" className="inline-block px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-            Buat Event Pertama
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center py-20 bg-card rounded-2xl border border-border"
+          style={{ boxShadow: "var(--shadow-card)" }}
+        >
+          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <CalendarDays className="w-7 h-7 text-primary" />
+          </div>
+          <p className="text-muted-foreground mb-4">Belum ada event</p>
+          <Link to="/dashboard/events/create" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20">
+            <Plus className="w-4 h-4" /> Buat Event Pertama
           </Link>
-        </div>
+        </motion.div>
       )}
     </div>
   );
