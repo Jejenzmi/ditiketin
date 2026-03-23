@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 const RegisterPage = () => {
@@ -52,20 +52,19 @@ const RegisterPage = () => {
         >
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
-              <User className="w-7 h-7 text-primary" />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/10 mb-4">
+              <Sparkles className="w-7 h-7 text-accent" />
             </div>
             <h1 className="text-3xl font-bold text-foreground font-display">Daftar</h1>
             <p className="text-muted-foreground mt-2">Buat akun Ditiketin baru</p>
           </div>
 
           {/* Card */}
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-accent via-primary to-accent" />
             <form onSubmit={handleRegister} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="fullname" className="text-sm font-medium text-foreground">
-                  Nama Lengkap
-                </Label>
+                <Label htmlFor="fullname" className="text-sm font-medium text-foreground">Nama Lengkap</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -75,15 +74,13 @@ const RegisterPage = () => {
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nama lengkap kamu"
                     required
-                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-foreground">
-                  Email
-                </Label>
+                <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -93,15 +90,13 @@ const RegisterPage = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@contoh.com"
                     required
-                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium text-foreground">
-                  Password
-                </Label>
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -111,14 +106,14 @@ const RegisterPage = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
                     required
-                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                    className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
               </div>
 
               <Button
                 type="submit"
-                className="w-full h-11 rounded-xl font-semibold text-base gap-2"
+                className="w-full h-11 rounded-xl font-semibold text-base gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20"
                 disabled={loading}
               >
                 {loading ? (

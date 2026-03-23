@@ -57,55 +57,60 @@ const DashboardHome = () => {
   const totalCheckedIn = ticketStats?.checkedIn || 0;
 
   const stats = [
-    { label: "Total Event", value: totalEvents.toString(), icon: CalendarDays, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Event Aktif", value: publishedEvents.toString(), icon: Ticket, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
-    { label: "Pendapatan", value: formatPrice(totalRevenue), icon: DollarSign, gradient: "from-accent/20 to-accent/5", iconColor: "text-accent" },
-    { label: "Tiket Terjual", value: totalTickets.toString(), icon: TrendingUp, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Sudah Check-in", value: totalCheckedIn.toString(), icon: CheckCircle, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
-    { label: "Belum Check-in", value: (totalTickets - totalCheckedIn).toString(), icon: Users, gradient: "from-muted-foreground/10 to-muted-foreground/5", iconColor: "text-muted-foreground" },
+    { label: "Total Event", value: totalEvents.toString(), icon: CalendarDays, gradient: "from-primary/20 to-primary/5", iconBg: "bg-gradient-to-br from-primary/20 to-primary/5", iconColor: "text-primary" },
+    { label: "Event Aktif", value: publishedEvents.toString(), icon: Ticket, gradient: "from-available/20 to-available/5", iconBg: "bg-gradient-to-br from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Pendapatan", value: formatPrice(totalRevenue), icon: DollarSign, gradient: "from-accent/20 to-accent/5", iconBg: "bg-gradient-to-br from-accent/20 to-accent/5", iconColor: "text-accent" },
+    { label: "Tiket Terjual", value: totalTickets.toString(), icon: TrendingUp, gradient: "from-primary/20 to-primary/5", iconBg: "bg-gradient-to-br from-primary/20 to-primary/5", iconColor: "text-primary" },
+    { label: "Sudah Check-in", value: totalCheckedIn.toString(), icon: CheckCircle, gradient: "from-available/20 to-available/5", iconBg: "bg-gradient-to-br from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Belum Check-in", value: (totalTickets - totalCheckedIn).toString(), icon: Users, gradient: "from-muted-foreground/10 to-muted-foreground/5", iconBg: "bg-muted", iconColor: "text-muted-foreground" },
   ];
 
   return (
-    <div>
-      {/* Header */}
+    <div className="space-y-8">
+      {/* Header with gradient accent */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8"
+        className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
+              <LayoutDashboard className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight font-display">Dashboard</h1>
+          </div>
+          <p className="text-sm text-muted-foreground mt-1 ml-[52px]">
             Selamat datang, <span className="text-foreground font-medium">{user?.user_metadata?.full_name || user?.email?.split("@")[0]}</span>
           </p>
         </div>
         <Link
           to="/dashboard/events/create"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20 shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground text-sm font-semibold hover:opacity-90 transition-all shadow-md shadow-primary/20 shrink-0"
         >
           <Plus className="w-4 h-4" /> Buat Event
         </Link>
       </motion.div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         {stats.map((stat, i) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: i * 0.05 }}
-            className="bg-card rounded-2xl border border-border p-4 md:p-5 hover:border-primary/30 transition-all"
-            style={{ boxShadow: "var(--shadow-card)" }}
+            className="relative overflow-hidden bg-card rounded-2xl border border-border p-4 md:p-5 hover:border-primary/30 transition-all group shadow-[var(--shadow-card)]"
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs md:text-sm text-muted-foreground">{stat.label}</span>
-              <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center`}>
+            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-50 pointer-events-none`} />
+            <div className="relative flex items-center justify-between mb-3">
+              <span className="text-xs md:text-sm text-muted-foreground font-medium">{stat.label}</span>
+              <div className={`w-9 h-9 rounded-xl ${stat.iconBg} flex items-center justify-center`}>
                 <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
               </div>
             </div>
-            <p className="text-xl md:text-2xl font-bold text-foreground tracking-tight">{stat.value}</p>
+            <p className="relative text-xl md:text-2xl font-bold text-foreground tracking-tight">{stat.value}</p>
           </motion.div>
         ))}
       </div>
@@ -116,9 +121,11 @@ const DashboardHome = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.3 }}
-          className="mb-8"
         >
-          <h2 className="text-lg font-semibold text-foreground mb-4">Progress Check-in</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+            <CheckCircle className="w-5 h-5 text-primary" />
+            Progress Check-in
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {events.slice(0, 4).map((event) => (
               <CheckInProgressCard key={event.id} eventId={event.id} eventTitle={event.title} />
@@ -134,20 +141,25 @@ const DashboardHome = () => {
         transition={{ duration: 0.3, delay: 0.4 }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-foreground">Event Terbaru</h2>
-          <Link to="/dashboard/events" className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
-            Lihat Semua <ArrowRight className="w-3.5 h-3.5" />
+          <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <CalendarDays className="w-5 h-5 text-accent" />
+            Event Terbaru
+          </h2>
+          <Link to="/dashboard/events" className="text-sm text-primary font-medium hover:underline flex items-center gap-1 group">
+            Lihat Semua <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 
         {isLoading ? (
-          <p className="text-muted-foreground text-sm">Memuat...</p>
+          <div className="flex justify-center py-12">
+            <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          </div>
         ) : events && events.length > 0 ? (
-          <div className="bg-card rounded-2xl border border-border overflow-hidden" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-[var(--shadow-card)]">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border">
+                  <tr className="bg-muted/50">
                     <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Event</th>
                     <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider hidden md:table-cell">Tanggal</th>
                     <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Status</th>
@@ -155,7 +167,7 @@ const DashboardHome = () => {
                 </thead>
                 <tbody>
                   {events.slice(0, 5).map((event) => (
-                    <tr key={event.id} className="border-b border-border last:border-b-0 hover:bg-muted/30 transition-colors">
+                    <tr key={event.id} className="border-t border-border hover:bg-primary/[0.02] transition-colors">
                       <td className="px-5 py-4 font-medium text-foreground">{event.title}</td>
                       <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">
                         {new Date(event.event_date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
@@ -168,7 +180,7 @@ const DashboardHome = () => {
                             ? "bg-accent/10 text-accent"
                             : "bg-muted text-muted-foreground"
                         }`}>
-                          {event.status}
+                          {event.status === "published" ? "Published" : event.status === "draft" ? "Draft" : event.status}
                         </span>
                       </td>
                     </tr>
@@ -178,12 +190,12 @@ const DashboardHome = () => {
             </div>
           </div>
         ) : (
-          <div className="text-center py-16 bg-card rounded-2xl border border-border" style={{ boxShadow: "var(--shadow-card)" }}>
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+          <div className="text-center py-16 bg-card rounded-2xl border border-border shadow-[var(--shadow-card)]">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mx-auto mb-4">
               <CalendarDays className="w-7 h-7 text-primary" />
             </div>
             <p className="text-muted-foreground mb-4">Belum ada event yang dibuat</p>
-            <Link to="/dashboard/events/create" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20">
+            <Link to="/dashboard/events/create" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground text-sm font-semibold hover:opacity-90 transition-all shadow-md shadow-primary/20">
               <Plus className="w-4 h-4" /> Buat Event Pertama
             </Link>
           </div>
@@ -227,11 +239,11 @@ const CheckInProgressCard = ({ eventId, eventTitle }: { eventId: string; eventTi
   return (
     <Link
       to={`/dashboard/events/${eventId}/attendees`}
-      className="bg-card rounded-2xl border border-border p-4 md:p-5 hover:border-primary/40 transition-all block group"
-      style={{ boxShadow: "var(--shadow-card)" }}
+      className="relative overflow-hidden bg-card rounded-2xl border border-border p-4 md:p-5 hover:border-primary/40 transition-all block group shadow-[var(--shadow-card)]"
     >
-      <p className="text-sm font-semibold text-foreground truncate mb-3 group-hover:text-primary transition-colors">{eventTitle}</p>
-      <div className="flex items-center gap-3">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-accent/[0.02] pointer-events-none" />
+      <p className="relative text-sm font-semibold text-foreground truncate mb-3 group-hover:text-primary transition-colors">{eventTitle}</p>
+      <div className="relative flex items-center gap-3">
         <div className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-500"

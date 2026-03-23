@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
-import { Loader2, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import { Loader2, Lock, ArrowRight, CheckCircle, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 
 const ResetPasswordPage = () => {
@@ -65,8 +65,8 @@ const ResetPasswordPage = () => {
           className="w-full max-w-md"
         >
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
-              {success ? <CheckCircle className="w-7 h-7 text-available" /> : <Lock className="w-7 h-7 text-primary" />}
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 mb-4">
+              {success ? <CheckCircle className="w-7 h-7 text-available" /> : <ShieldCheck className="w-7 h-7 text-primary" />}
             </div>
             <h1 className="text-3xl font-bold text-foreground font-display">
               {success ? "Berhasil!" : "Reset Password"}
@@ -76,7 +76,8 @@ const ResetPasswordPage = () => {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-accent to-primary" />
             {success ? (
               <div className="text-center py-4">
                 <p className="text-sm text-muted-foreground mb-4">Kamu akan diarahkan ke halaman utama...</p>
@@ -85,7 +86,7 @@ const ResetPasswordPage = () => {
             ) : !isRecovery ? (
               <div className="text-center py-4">
                 <p className="text-muted-foreground text-sm">Link reset tidak valid atau sudah kadaluarsa. Silakan minta link baru.</p>
-                <Button onClick={() => navigate("/forgot-password")} className="mt-4 rounded-xl">
+                <Button onClick={() => navigate("/forgot-password")} className="mt-4 rounded-xl bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20">
                   Minta Link Baru
                 </Button>
               </div>
@@ -102,7 +103,7 @@ const ResetPasswordPage = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimal 6 karakter"
                       required
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                 </div>
@@ -117,11 +118,11 @@ const ResetPasswordPage = () => {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Ulangi password baru"
                       required
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-base gap-2" disabled={loading}>
+                <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-base gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" disabled={loading}>
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><span>Simpan Password</span><ArrowRight className="w-4 h-4" /></>}
                 </Button>
               </form>

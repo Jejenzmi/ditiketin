@@ -120,7 +120,7 @@ const ProfilePage = () => {
         >
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-xl font-display">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 flex items-center justify-center text-primary font-bold text-xl font-display">
               {initials}
             </div>
             <div>
@@ -130,7 +130,7 @@ const ProfilePage = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 mb-8">
+          <div className="flex gap-1 mb-8 bg-muted/50 p-1 rounded-xl w-fit">
             {[
               { key: "profile" as const, label: "Profil", icon: User },
               { key: "tickets" as const, label: "Tiket Saya", icon: Ticket },
@@ -140,8 +140,8 @@ const ProfilePage = () => {
                 onClick={() => setTab(t.key)}
                 className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   tab === t.key
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-md shadow-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <t.icon className="w-4 h-4" />
@@ -158,7 +158,8 @@ const ProfilePage = () => {
               transition={{ duration: 0.3 }}
               className="max-w-lg"
             >
-              <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-[var(--shadow-card)] space-y-5">
+              <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 md:p-8 shadow-[var(--shadow-card)] space-y-5">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-foreground">Email</Label>
                   <div className="relative">
@@ -173,7 +174,7 @@ const ProfilePage = () => {
                     <Input
                       value={profile.full_name}
                       onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))}
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                 </div>
@@ -185,15 +186,15 @@ const ProfilePage = () => {
                       value={profile.phone}
                       onChange={(e) => setProfile(p => ({ ...p, phone: e.target.value }))}
                       placeholder="08xxxxxxxxxx"
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                 </div>
                 <div className="flex gap-3 pt-3">
-                  <Button onClick={handleSaveProfile} disabled={saving} className="h-11 rounded-xl font-semibold gap-2">
+                  <Button onClick={handleSaveProfile} disabled={saving} className="h-11 rounded-xl font-semibold gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20">
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4" /> Simpan</>}
                   </Button>
-                  <Button variant="outline" onClick={signOut} className="h-11 rounded-xl gap-2">
+                  <Button variant="outline" onClick={signOut} className="h-11 rounded-xl gap-2 hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive">
                     <LogOut className="w-4 h-4" /> Keluar
                   </Button>
                 </div>
@@ -215,22 +216,22 @@ const ProfilePage = () => {
                     <Label className="text-xs text-muted-foreground">Cari</Label>
                     <div className="relative mt-1">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="No. order, nama tiket..." className="pl-9 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
+                      <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="No. order, nama tiket..." className="pl-9 h-10 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                     </div>
                   </div>
                   <div className="min-w-[140px]">
                     <Label className="text-xs text-muted-foreground">Status</Label>
-                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border border-border bg-muted/50 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring focus:bg-background transition-colors">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border border-border bg-muted/50 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-background transition-all">
                       {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                   </div>
                   <div className="min-w-[130px]">
                     <Label className="text-xs text-muted-foreground">Dari Tanggal</Label>
-                    <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
+                    <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   </div>
                   <div className="min-w-[130px]">
                     <Label className="text-xs text-muted-foreground">Sampai Tanggal</Label>
-                    <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors" />
+                    <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 h-10 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   </div>
                   {hasActiveFilters && (
                     <button onClick={clearFilters} className="flex items-center gap-1 px-3 py-2 rounded-xl bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors h-10">
@@ -242,11 +243,13 @@ const ProfilePage = () => {
               </div>
 
               {ticketsLoading ? (
-                <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                <div className="flex justify-center py-16">
+                  <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                </div>
               ) : filteredOrders.length === 0 ? (
                 <div className="text-center py-20 rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
-                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-muted mb-4">
-                    <Ticket className="w-7 h-7 text-muted-foreground" />
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 mb-4">
+                    <Ticket className="w-7 h-7 text-primary" />
                   </div>
                   <p className="text-foreground font-medium mb-1">{orders.length === 0 ? "Belum ada tiket" : "Tidak ada pesanan yang cocok"}</p>
                   <p className="text-sm text-muted-foreground">{orders.length === 0 ? "Tiket yang kamu beli akan muncul di sini" : "Coba ubah filter pencarian"}</p>
@@ -259,7 +262,7 @@ const ProfilePage = () => {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: i * 0.05 }}
-                      className="rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-shadow"
+                      className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] hover:border-primary/20 transition-all"
                     >
                       <div className="p-4 md:p-5 bg-muted/30 border-b border-border flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -289,7 +292,7 @@ const ProfilePage = () => {
                         ))}
                         <div className="pt-3 border-t border-border flex justify-between items-center">
                           <span className="text-sm text-muted-foreground">Total</span>
-                          <span className="font-bold text-price text-base">{formatPrice(order.total_amount)}</span>
+                          <span className="font-bold text-accent text-base">{formatPrice(order.total_amount)}</span>
                         </div>
                       </div>
                     </motion.div>

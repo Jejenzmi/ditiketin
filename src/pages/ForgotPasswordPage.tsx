@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
 import { toast } from "sonner";
-import { Loader2, Mail, ArrowLeft } from "lucide-react";
+import { Loader2, Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 const ForgotPasswordPage = () => {
@@ -40,25 +40,26 @@ const ForgotPasswordPage = () => {
           className="w-full max-w-md"
         >
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 mb-4">
               <Mail className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-bold text-foreground font-display">Lupa Password</h1>
             <p className="text-muted-foreground mt-2">Masukkan email untuk menerima link reset password</p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-accent to-primary" />
             {sent ? (
               <div className="text-center py-4">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-available/10 mb-4">
-                  <Mail className="w-6 h-6 text-available" />
+                  <CheckCircle className="w-6 h-6 text-available" />
                 </div>
                 <h2 className="text-lg font-semibold text-foreground mb-2">Email Terkirim!</h2>
                 <p className="text-sm text-muted-foreground mb-6">
                   Cek inbox <strong className="text-foreground">{email}</strong> untuk link reset password.
                 </p>
                 <Link to="/login">
-                  <Button variant="outline" className="rounded-xl gap-2">
+                  <Button variant="outline" className="rounded-xl gap-2 hover:border-primary/40 hover:bg-primary/5">
                     <ArrowLeft className="w-4 h-4" /> Kembali ke Login
                   </Button>
                 </Link>
@@ -76,11 +77,11 @@ const ForgotPasswordPage = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="email@contoh.com"
                       required
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background transition-colors"
+                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-base" disabled={loading}>
+                <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-base bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" disabled={loading}>
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Kirim Link Reset"}
                 </Button>
               </form>
