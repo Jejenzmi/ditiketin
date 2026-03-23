@@ -191,6 +191,7 @@ const Index = () => {
 
       <Footer />
     </div>
+    </PageTransition>
   );
 };
 
