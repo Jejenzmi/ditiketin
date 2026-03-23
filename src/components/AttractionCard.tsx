@@ -14,8 +14,11 @@ const AttractionCard = ({ event }: AttractionCardProps) => {
           <img
             src={event.image_url || "/placeholder.svg"}
             alt={event.title}
+            width={400}
+            height={300}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
+            decoding="async"
           />
         </div>
         <div className="p-4">
