@@ -46,7 +46,9 @@ const CheckoutPage = () => {
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="flex flex-col items-center justify-center py-20">
-          <Ticket className="w-12 h-12 text-muted-foreground/40 mb-4" />
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mb-4">
+            <Ticket className="w-7 h-7 text-primary" />
+          </div>
           <p className="text-muted-foreground mb-4">Tidak ada item untuk checkout</p>
           <Link to="/" className="text-primary font-medium hover:underline">Kembali ke Beranda</Link>
         </div>
@@ -148,9 +150,9 @@ const CheckoutPage = () => {
       <div className="container mx-auto px-4 py-6 md:py-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-xs md:text-sm text-muted-foreground mb-6 flex-wrap">
-          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
+          <Link to="/" className="hover:text-primary transition-colors">Home</Link>
           <ChevronRight className="w-3 h-3" />
-          <Link to={`/event/${state.eventSlug}`} className="hover:text-foreground transition-colors truncate max-w-[200px]">{state.eventTitle}</Link>
+          <Link to={`/event/${state.eventSlug}`} className="hover:text-primary transition-colors truncate max-w-[200px]">{state.eventTitle}</Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-foreground font-medium">Checkout</span>
         </div>
@@ -158,12 +160,12 @@ const CheckoutPage = () => {
         {/* Steps indicator */}
         <div className="flex items-center gap-3 mb-8">
           <div className={`flex items-center gap-2 text-sm font-semibold ${step === "form" ? "text-primary" : "text-muted-foreground"}`}>
-            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === "form" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>1</span>
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${step === "form" ? "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20" : "bg-muted text-muted-foreground"}`}>1</span>
             Data Pembeli
           </div>
-          <div className="flex-1 h-px bg-border" />
+          <div className="flex-1 h-px bg-gradient-to-r from-primary/30 to-border" />
           <div className={`flex items-center gap-2 text-sm font-semibold ${step === "confirm" ? "text-primary" : "text-muted-foreground"}`}>
-            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === "confirm" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>2</span>
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${step === "confirm" ? "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20" : "bg-muted text-muted-foreground"}`}>2</span>
             Konfirmasi
           </div>
         </div>
@@ -178,25 +180,26 @@ const CheckoutPage = () => {
             key={step}
           >
             {step === "form" ? (
-              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+              <div className="relative overflow-hidden bg-card rounded-2xl border border-border p-6 md:p-8 shadow-[var(--shadow-card)]">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
                 <h2 className="text-lg font-bold text-foreground mb-1">Data Pembeli</h2>
                 <p className="text-sm text-muted-foreground mb-6">Lengkapi informasi di bawah untuk melanjutkan pembelian</p>
                 <div className="space-y-5">
                   <div>
                     <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
+                      <User className="w-4 h-4 text-primary" />
                       Nama Lengkap <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       value={form.buyer_name}
                       onChange={(e) => setForm(f => ({ ...f, buyer_name: e.target.value }))}
                       placeholder="Masukkan nama lengkap"
-                      className="h-11 rounded-xl"
+                      className="h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                   <div>
                     <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
-                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      <Mail className="w-4 h-4 text-primary" />
                       Email <span className="text-destructive">*</span>
                     </Label>
                     <Input
@@ -204,19 +207,19 @@ const CheckoutPage = () => {
                       value={form.buyer_email}
                       onChange={(e) => setForm(f => ({ ...f, buyer_email: e.target.value }))}
                       placeholder="email@contoh.com"
-                      className="h-11 rounded-xl"
+                      className="h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                   <div>
                     <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
-                      <Phone className="w-4 h-4 text-muted-foreground" />
+                      <Phone className="w-4 h-4 text-accent" />
                       No. Telepon <span className="text-muted-foreground text-xs">(opsional)</span>
                     </Label>
                     <Input
                       value={form.buyer_phone}
                       onChange={(e) => setForm(f => ({ ...f, buyer_phone: e.target.value }))}
                       placeholder="08xxxxxxxxxx"
-                      className="h-11 rounded-xl"
+                      className="h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     />
                   </div>
                   <Button
@@ -224,7 +227,7 @@ const CheckoutPage = () => {
                       if (!form.buyer_name || !form.buyer_email) { toast.error("Lengkapi data pembeli"); return; }
                       setStep("confirm");
                     }}
-                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm mt-2 shadow-md shadow-primary/20"
+                    className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-semibold text-sm mt-2 shadow-md shadow-primary/20"
                   >
                     Lanjut ke Konfirmasi
                     <ChevronRight className="w-4 h-4 ml-1" />
@@ -232,12 +235,13 @@ const CheckoutPage = () => {
                 </div>
               </div>
             ) : (
-              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+              <div className="relative overflow-hidden bg-card rounded-2xl border border-border p-6 md:p-8 shadow-[var(--shadow-card)]">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-accent to-primary" />
                 <h2 className="text-lg font-bold text-foreground mb-1">Konfirmasi Pesanan</h2>
                 <p className="text-sm text-muted-foreground mb-6">Periksa kembali data dan pesanan kamu</p>
 
                 {/* Buyer info */}
-                <div className="bg-muted/50 rounded-xl p-4 space-y-3 mb-6">
+                <div className="bg-muted/50 rounded-xl p-4 space-y-3 mb-6 border border-border/50">
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Info Pembeli</h3>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground flex items-center gap-2"><User className="w-3.5 h-3.5" /> Nama</span>
@@ -270,18 +274,18 @@ const CheckoutPage = () => {
                   </div>
                   <div className="flex justify-between text-base font-bold pt-3 border-t border-border">
                     <span className="text-foreground">Total Pembayaran</span>
-                    <span className="text-price">{formatPrice(grandTotal)}</span>
+                    <span className="text-accent">{formatPrice(grandTotal)}</span>
                   </div>
                 </div>
 
                 <div className="flex gap-3">
-                  <Button onClick={() => setStep("form")} variant="outline" className="rounded-xl h-12 px-5">
+                  <Button onClick={() => setStep("form")} variant="outline" className="rounded-xl h-12 px-5 hover:border-primary/40 hover:bg-primary/5">
                     <ArrowLeft className="w-4 h-4 mr-1" /> Kembali
                   </Button>
                   <Button
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="flex-1 h-12 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-md shadow-primary/20"
+                    className="flex-1 h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-semibold shadow-md shadow-primary/20"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                       <>
@@ -297,8 +301,8 @@ const CheckoutPage = () => {
 
           {/* Right: Order Summary */}
           <div>
-            <div className="bg-card rounded-2xl border border-border overflow-hidden lg:sticky lg:top-20" style={{ boxShadow: "var(--shadow-card)" }}>
-              <div className="p-4 bg-secondary">
+            <div className="relative overflow-hidden bg-card rounded-2xl border border-border lg:sticky lg:top-20 shadow-[var(--shadow-card)]">
+              <div className="p-4 bg-gradient-to-r from-secondary to-secondary/90">
                 <h3 className="text-sm font-bold text-secondary-foreground flex items-center gap-2">
                   <Ticket className="w-4 h-4" />
                   Ringkasan Pesanan
@@ -320,11 +324,11 @@ const CheckoutPage = () => {
                 </div>
                 <div className="border-t border-border pt-3 flex justify-between font-bold">
                   <span className="text-foreground">Total</span>
-                  <span className="text-price text-lg">{formatPrice(grandTotal)}</span>
+                  <span className="text-accent text-lg">{formatPrice(grandTotal)}</span>
                 </div>
               </div>
               <div className="px-5 pb-5">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg p-3">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-available/5 border border-available/10 rounded-xl p-3">
                   <ShieldCheck className="w-4 h-4 text-available shrink-0" />
                   <span>Transaksi aman & terenkripsi</span>
                 </div>

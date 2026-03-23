@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { CheckCircle, ArrowRight, Ticket } from "lucide-react";
+import { CheckCircle, ArrowRight, Ticket, PartyPopper } from "lucide-react";
 import { formatPrice } from "@/lib/events";
 import { motion } from "framer-motion";
 
@@ -26,18 +26,34 @@ const CheckoutSuccess = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
         >
-          <div className="bg-card rounded-2xl border border-border p-8 text-center" style={{ boxShadow: "var(--shadow-card)" }}>
-            <div className="w-16 h-16 rounded-full bg-available/10 flex items-center justify-center mx-auto mb-5">
+          <div className="relative overflow-hidden bg-card rounded-2xl border border-border p-8 text-center shadow-[var(--shadow-card)]">
+            {/* Top gradient */}
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary" />
+
+            {/* Confetti-like decorative dots */}
+            <div className="absolute top-4 left-6 w-2 h-2 rounded-full bg-accent/30 animate-pulse" />
+            <div className="absolute top-8 right-10 w-1.5 h-1.5 rounded-full bg-primary/30 animate-pulse" style={{ animationDelay: "0.5s" }} />
+            <div className="absolute top-6 right-24 w-1 h-1 rounded-full bg-accent/20 animate-pulse" style={{ animationDelay: "1s" }} />
+
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="w-16 h-16 rounded-2xl bg-gradient-to-br from-available/20 to-available/5 flex items-center justify-center mx-auto mb-5"
+            >
               <CheckCircle className="w-9 h-9 text-available" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground mb-1">Pembayaran Berhasil!</h1>
-            <p className="text-sm text-muted-foreground mb-6">Tiket kamu sudah siap. Cek email untuk detailnya.</p>
+            </motion.div>
+
+            <h1 className="text-2xl font-bold text-foreground mb-1 font-display">Pembayaran Berhasil!</h1>
+            <p className="text-sm text-muted-foreground mb-6 flex items-center justify-center gap-1">
+              Tiket kamu sudah siap <PartyPopper className="w-4 h-4 text-accent" />
+            </p>
 
             {state && (
-              <div className="bg-muted/50 rounded-xl p-5 text-left mb-6 space-y-3">
+              <div className="bg-muted/50 rounded-xl p-5 text-left mb-6 space-y-3 border border-border/50">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">No. Pesanan</span>
-                  <span className="font-mono font-semibold text-foreground text-xs bg-muted px-2 py-0.5 rounded">{state.orderNumber}</span>
+                  <span className="font-mono font-semibold text-foreground text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-lg">{state.orderNumber}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Event</span>
@@ -53,7 +69,7 @@ const CheckoutSuccess = () => {
                 </div>
                 <div className="border-t border-border pt-3 flex justify-between font-bold text-sm">
                   <span className="text-foreground">Total</span>
-                  <span className="text-price">{formatPrice(state.grandTotal)}</span>
+                  <span className="text-accent">{formatPrice(state.grandTotal)}</span>
                 </div>
               </div>
             )}
@@ -61,7 +77,7 @@ const CheckoutSuccess = () => {
             <div className="space-y-3">
               <Link
                 to="/profile"
-                className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shadow-md shadow-primary/20"
+                className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground text-sm font-semibold hover:opacity-90 transition-all shadow-md shadow-primary/20"
               >
                 <Ticket className="w-4 h-4" />
                 Lihat Tiket Saya
@@ -69,7 +85,7 @@ const CheckoutSuccess = () => {
               </Link>
               <Link
                 to="/"
-                className="block w-full px-5 py-3 rounded-xl border border-border text-foreground text-sm font-medium hover:bg-muted transition-colors"
+                className="block w-full px-5 py-3 rounded-xl border border-border text-foreground text-sm font-medium hover:bg-primary/5 hover:border-primary/30 transition-all"
               >
                 Kembali ke Beranda
               </Link>
