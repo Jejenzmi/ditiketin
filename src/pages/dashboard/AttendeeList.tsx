@@ -5,13 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { formatDateShort, formatTime } from "@/lib/events";
 import { exportToExcel } from "@/lib/exportExcel";
-import { Search, Download, Users, CheckCircle, Printer, ChevronLeft, FileSpreadsheet } from "lucide-react";
+import { Search, Download, Users, CheckCircle, Printer, ChevronLeft, FileSpreadsheet, UserCheck, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import WristbandModal from "@/components/dashboard/WristbandModal";
+import { motion } from "framer-motion";
 
-// Color mapping for ticket categories
 const WRISTBAND_COLORS: Record<number, { bg: string; text: string; label: string }> = {
   0: { bg: "bg-blue-500", text: "text-white", label: "Biru" },
   1: { bg: "bg-green-500", text: "text-white", label: "Hijau" },
@@ -142,55 +142,102 @@ const AttendeeList = () => {
   };
 
   return (
-    <div>
-      <Link to="/dashboard/events" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4">
-        <ChevronLeft className="w-4 h-4" /> Kembali ke Event
+    <div className="space-y-6">
+      {/* Back link */}
+      <Link
+        to="/dashboard/events"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors group"
+      >
+        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+        Kembali ke Event
       </Link>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Daftar Check-in</h1>
-          {event && <p className="text-sm text-muted-foreground">{event.title}</p>}
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
+            <UserCheck className="w-5 h-5 text-primary-foreground" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold font-display text-foreground">Daftar Check-in</h1>
+            {event && <p className="text-sm text-muted-foreground">{event.title}</p>}
+          </div>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" size="sm" onClick={() => exportToExcel(filteredAttendees, event?.title || "event")} disabled={filteredAttendees.length === 0}>
-            <FileSpreadsheet className="w-4 h-4 mr-1" /> Export Excel
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportToExcel(filteredAttendees, event?.title || "event")}
+            disabled={filteredAttendees.length === 0}
+            className="border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+          >
+            <FileSpreadsheet className="w-4 h-4 mr-1.5 text-primary" /> Export Excel
           </Button>
-          <Button variant="outline" size="sm" onClick={() => handlePrintAll("label")}>
-            <Printer className="w-4 h-4 mr-1" /> Print Label
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handlePrintAll("label")}
+            className="border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+          >
+            <Printer className="w-4 h-4 mr-1.5 text-primary" /> Print Label
           </Button>
-          <Button variant="outline" size="sm" onClick={() => handlePrintAll("badge")}>
-            <Printer className="w-4 h-4 mr-1" /> Print Badge
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handlePrintAll("badge")}
+            className="border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+          >
+            <Printer className="w-4 h-4 mr-1.5 text-accent" /> Print Badge
           </Button>
-          <Button variant="outline" size="sm" onClick={() => handlePrintAll("pdf")}>
-            <Download className="w-4 h-4 mr-1" /> PDF Gelang
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handlePrintAll("pdf")}
+            className="border-border hover:border-primary/40 hover:bg-primary/5 transition-all"
+          >
+            <Download className="w-4 h-4 mr-1.5 text-accent" /> PDF Gelang
           </Button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Stats per category with wristband color */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-        <div className="bg-card rounded-xl border border-border p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <Users className="w-4 h-4 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">Total</span>
+      {/* Stats per category */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+      >
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none" />
+          <div className="relative flex items-center gap-2 mb-1.5">
+            <Users className="w-4 h-4 text-primary" />
+            <span className="text-xs font-medium text-muted-foreground">Total</span>
           </div>
-          <p className="text-2xl font-bold text-foreground">{attendees.length}</p>
+          <p className="relative text-2xl font-bold text-foreground">{attendees.length}</p>
         </div>
         {categoryStats.map((cat) => (
-          <div key={cat.name} className="bg-card rounded-xl border border-border p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <span className={`w-3 h-3 rounded-full ${cat.color.bg}`} />
-              <span className="text-xs text-muted-foreground truncate">{cat.name}</span>
+          <div key={cat.name} className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]">
+            <div className="relative flex items-center gap-2 mb-1.5">
+              <span className={`w-3 h-3 rounded-full ${cat.color.bg} ring-2 ring-background`} />
+              <span className="text-xs font-medium text-muted-foreground truncate">{cat.name}</span>
             </div>
-            <p className="text-2xl font-bold text-foreground">{cat.count}</p>
-            <p className="text-[10px] text-muted-foreground">Gelang: {cat.color.label}</p>
+            <p className="relative text-2xl font-bold text-foreground">{cat.count}</p>
+            <p className="relative text-[10px] text-muted-foreground mt-0.5">Gelang: {cat.color.label}</p>
           </div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="flex flex-col sm:flex-row gap-3"
+      >
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -198,66 +245,98 @@ const AttendeeList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama atau kode..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
+            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
+          className="px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
         >
           <option value="all">Semua Kategori</option>
           {categories?.map((cat) => (
             <option key={cat.id} value={cat.name}>{cat.name}</option>
           ))}
         </select>
-      </div>
+      </motion.div>
 
       {/* Table */}
-      <div className="bg-card rounded-xl border border-border overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+        className="rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card)]"
+      >
         {isLoading ? (
-          <div className="p-8 text-center text-muted-foreground">Memuat...</div>
+          <div className="p-12 text-center">
+            <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-3" />
+            <p className="text-muted-foreground text-sm">Memuat data...</p>
+          </div>
         ) : filteredAttendees.length === 0 ? (
-          <div className="p-8 text-center">
-            <CheckCircle className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground">Belum ada pengunjung yang check-in</p>
+          <div className="p-12 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mx-auto mb-3">
+              <CheckCircle className="w-7 h-7 text-primary" />
+            </div>
+            <p className="text-muted-foreground font-medium">Belum ada pengunjung yang check-in</p>
+            <p className="text-xs text-muted-foreground mt-1">Data akan muncul setelah pengunjung melakukan check-in</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">#</TableHead>
-                <TableHead>Nama</TableHead>
-                <TableHead>Kategori</TableHead>
-                <TableHead className="hidden md:table-cell">Gelang</TableHead>
-                <TableHead className="hidden md:table-cell">Check-in</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="w-12 text-xs font-semibold text-muted-foreground">#</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground">Nama</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground">Kategori</TableHead>
+                <TableHead className="hidden md:table-cell text-xs font-semibold text-muted-foreground">Gelang</TableHead>
+                <TableHead className="hidden md:table-cell text-xs font-semibold text-muted-foreground">Check-in</TableHead>
+                <TableHead className="text-right text-xs font-semibold text-muted-foreground">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredAttendees.map((attendee, idx) => {
                 const color = getWristbandColor(attendee.ticket_category_index);
                 return (
-                  <TableRow key={attendee.id}>
-                    <TableCell className="text-muted-foreground">{idx + 1}</TableCell>
+                  <TableRow key={attendee.id} className="hover:bg-primary/[0.02] transition-colors">
+                    <TableCell className="text-muted-foreground text-xs">{idx + 1}</TableCell>
                     <TableCell className="font-medium text-foreground">{attendee.holder_name || "-"}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="text-xs">{attendee.ticket_category_name}</Badge>
+                      <Badge variant="secondary" className="text-xs bg-primary/10 text-primary border-0 hover:bg-primary/15">
+                        {attendee.ticket_category_name}
+                      </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${color.bg} ${color.text}`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${color.bg} ${color.text}`}>
                         {color.label}
                       </span>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground text-xs">
-                      {attendee.checked_in_at ? `${formatDateShort(attendee.checked_in_at)} ${formatTime(attendee.checked_in_at)}` : "-"}
+                    <TableCell className="hidden md:table-cell">
+                      {attendee.checked_in_at ? (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          {formatDateShort(attendee.checked_in_at)} {formatTime(attendee.checked_in_at)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">-</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex gap-1 justify-end">
-                        <Button variant="ghost" size="sm" onClick={() => handlePrintSingle(attendee, "label")} title="Print Label">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handlePrintSingle(attendee, "label")}
+                          title="Print Label"
+                          className="hover:bg-primary/10 hover:text-primary"
+                        >
                           <Printer className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handlePrintSingle(attendee, "badge")} title="Print Badge">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handlePrintSingle(attendee, "badge")}
+                          title="Print Badge"
+                          className="hover:bg-accent/10 hover:text-accent"
+                        >
                           <Download className="w-3.5 h-3.5" />
                         </Button>
                       </div>
@@ -268,7 +347,7 @@ const AttendeeList = () => {
             </TableBody>
           </Table>
         )}
-      </div>
+      </motion.div>
 
       {printMode && (
         <WristbandModal
