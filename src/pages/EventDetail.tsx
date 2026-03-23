@@ -423,6 +423,7 @@ const EventDetail = () => {
         <Footer />
       </div>
     </div>
+    </PageTransition>
   );
 };
 

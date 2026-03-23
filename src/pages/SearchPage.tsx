@@ -48,6 +48,7 @@ const SearchPage = () => {
   const hasFilters = category !== "semua" || city || type !== "semua";
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-background pb-16 md:pb-0">
       <Navbar />
 
