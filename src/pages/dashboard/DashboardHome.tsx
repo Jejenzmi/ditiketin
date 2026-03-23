@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizerEvents, useOrganizerOrders } from "@/lib/organizer";
-import { CalendarDays, Ticket, DollarSign, TrendingUp, Users, CheckCircle, ArrowRight, Plus } from "lucide-react";
+import { CalendarDays, Ticket, DollarSign, TrendingUp, Users, CheckCircle, ArrowRight, Plus, LayoutDashboard } from "lucide-react";
 import { formatPrice } from "@/lib/events";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
