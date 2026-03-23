@@ -212,6 +212,7 @@ const SearchPage = () => {
 
       <Footer />
     </div>
+    </PageTransition>
   );
 };
 
