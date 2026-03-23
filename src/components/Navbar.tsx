@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Search, Menu, X, User, LogOut, LayoutDashboard, Sun, Moon, Monitor } from "lucide-react";
+import logoImg from "@/assets/logo-ditiketin.png";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
