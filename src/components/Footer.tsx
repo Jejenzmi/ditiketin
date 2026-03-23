@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import logoImg from "@/assets/logo-ditiketin.png";
 
 const Footer = () => {
   return (
