@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, ChevronRight } from "lucide-react";
+import { Loader2, ChevronRight, ShieldCheck, User, Mail, Phone, ArrowLeft, Ticket } from "lucide-react";
 import { formatPrice } from "@/lib/events";
-import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 
 interface CartItem {
   categoryId: string;
@@ -46,9 +46,11 @@ const CheckoutPage = () => {
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="flex flex-col items-center justify-center py-20">
+          <Ticket className="w-12 h-12 text-muted-foreground/40 mb-4" />
           <p className="text-muted-foreground mb-4">Tidak ada item untuk checkout</p>
           <Link to="/" className="text-primary font-medium hover:underline">Kembali ke Beranda</Link>
         </div>
+        <Footer />
       </div>
     );
   }
@@ -75,7 +77,6 @@ const CheckoutPage = () => {
     setLoading(true);
     const orderNumber = generateOrderNumber();
 
-    // Create order
     const { data: order, error: orderError } = await supabase.from("orders").insert({
       order_number: orderNumber,
       user_id: user.id,
@@ -95,7 +96,6 @@ const CheckoutPage = () => {
       return;
     }
 
-    // Create order items and tickets
     for (const item of state.items) {
       const { data: orderItem, error: itemError } = await supabase.from("order_items").insert({
         order_id: order.id,
@@ -106,7 +106,6 @@ const CheckoutPage = () => {
 
       if (itemError || !orderItem) continue;
 
-      // Create individual tickets
       for (let i = 0; i < item.quantity; i++) {
         const qrCode = `${orderNumber}-${item.categoryId.slice(0, 8)}-${i + 1}-${Date.now().toString(36)}`;
         await supabase.from("tickets").insert({
@@ -119,15 +118,11 @@ const CheckoutPage = () => {
         } as any);
       }
 
-      // Update sold count - best effort
       try {
         await (supabase as any).rpc("increment_sold", { cat_id: item.categoryId, qty: item.quantity });
-      } catch {
-        // skip if function doesn't exist
-      }
+      } catch { /* skip */ }
     }
 
-    // Send purchase confirmation email
     try {
       await supabase.functions.invoke("send-purchase-email", {
         body: {
@@ -139,9 +134,7 @@ const CheckoutPage = () => {
           totalAmount: grandTotal,
         },
       });
-    } catch {
-      // Email is best-effort, don't block checkout
-    }
+    } catch { /* best-effort */ }
 
     setLoading(false);
     navigate("/checkout/success", {
@@ -152,95 +145,188 @@ const CheckoutPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-4 py-6 md:py-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-xs md:text-sm text-muted-foreground mb-6 flex-wrap">
           <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <ChevronRight className="w-3 h-3" />
-          <Link to={`/event/${state.eventSlug}`} className="hover:text-foreground transition-colors">{state.eventTitle}</Link>
+          <Link to={`/event/${state.eventSlug}`} className="hover:text-foreground transition-colors truncate max-w-[200px]">{state.eventTitle}</Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-foreground font-medium">Checkout</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Steps indicator */}
+        <div className="flex items-center gap-3 mb-8">
+          <div className={`flex items-center gap-2 text-sm font-semibold ${step === "form" ? "text-primary" : "text-muted-foreground"}`}>
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === "form" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>1</span>
+            Data Pembeli
+          </div>
+          <div className="flex-1 h-px bg-border" />
+          <div className={`flex items-center gap-2 text-sm font-semibold ${step === "confirm" ? "text-primary" : "text-muted-foreground"}`}>
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === "confirm" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>2</span>
+            Konfirmasi
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Left: Form or Confirmation */}
-          <div className="lg:col-span-2">
+          <motion.div
+            className="lg:col-span-2"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            key={step}
+          >
             {step === "form" ? (
-              <div className="bg-card rounded-xl border border-border p-6">
-                <h2 className="text-lg font-bold text-foreground mb-4">Data Pembeli</h2>
-                <div className="space-y-4">
+              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+                <h2 className="text-lg font-bold text-foreground mb-1">Data Pembeli</h2>
+                <p className="text-sm text-muted-foreground mb-6">Lengkapi informasi di bawah untuk melanjutkan pembelian</p>
+                <div className="space-y-5">
                   <div>
-                    <Label className="text-sm text-foreground">Nama Lengkap *</Label>
-                    <Input value={form.buyer_name} onChange={(e) => setForm(f => ({ ...f, buyer_name: e.target.value }))} required className="mt-1" />
+                    <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
+                      <User className="w-4 h-4 text-muted-foreground" />
+                      Nama Lengkap <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      value={form.buyer_name}
+                      onChange={(e) => setForm(f => ({ ...f, buyer_name: e.target.value }))}
+                      placeholder="Masukkan nama lengkap"
+                      className="h-11 rounded-xl"
+                    />
                   </div>
                   <div>
-                    <Label className="text-sm text-foreground">Email *</Label>
-                    <Input type="email" value={form.buyer_email} onChange={(e) => setForm(f => ({ ...f, buyer_email: e.target.value }))} required className="mt-1" />
+                    <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      Email <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      type="email"
+                      value={form.buyer_email}
+                      onChange={(e) => setForm(f => ({ ...f, buyer_email: e.target.value }))}
+                      placeholder="email@contoh.com"
+                      className="h-11 rounded-xl"
+                    />
                   </div>
                   <div>
-                    <Label className="text-sm text-foreground">No. Telepon</Label>
-                    <Input value={form.buyer_phone} onChange={(e) => setForm(f => ({ ...f, buyer_phone: e.target.value }))} placeholder="08xxxxxxxxxx" className="mt-1" />
+                    <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
+                      <Phone className="w-4 h-4 text-muted-foreground" />
+                      No. Telepon <span className="text-muted-foreground text-xs">(opsional)</span>
+                    </Label>
+                    <Input
+                      value={form.buyer_phone}
+                      onChange={(e) => setForm(f => ({ ...f, buyer_phone: e.target.value }))}
+                      placeholder="08xxxxxxxxxx"
+                      className="h-11 rounded-xl"
+                    />
                   </div>
-                  <Button onClick={() => { if (!form.buyer_name || !form.buyer_email) { toast.error("Lengkapi data pembeli"); return; } setStep("confirm"); }} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold mt-2">
+                  <Button
+                    onClick={() => {
+                      if (!form.buyer_name || !form.buyer_email) { toast.error("Lengkapi data pembeli"); return; }
+                      setStep("confirm");
+                    }}
+                    className="w-full h-12 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm mt-2 shadow-md shadow-primary/20"
+                  >
                     Lanjut ke Konfirmasi
+                    <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="bg-card rounded-xl border border-border p-6">
-                <h2 className="text-lg font-bold text-foreground mb-4">Konfirmasi Pesanan</h2>
-                <div className="space-y-3 text-sm mb-6">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Nama</span><span className="text-foreground font-medium">{form.buyer_name}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Email</span><span className="text-foreground font-medium">{form.buyer_email}</span></div>
-                  {form.buyer_phone && <div className="flex justify-between"><span className="text-muted-foreground">Telepon</span><span className="text-foreground font-medium">{form.buyer_phone}</span></div>}
+              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+                <h2 className="text-lg font-bold text-foreground mb-1">Konfirmasi Pesanan</h2>
+                <p className="text-sm text-muted-foreground mb-6">Periksa kembali data dan pesanan kamu</p>
+
+                {/* Buyer info */}
+                <div className="bg-muted/50 rounded-xl p-4 space-y-3 mb-6">
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Info Pembeli</h3>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground flex items-center gap-2"><User className="w-3.5 h-3.5" /> Nama</span>
+                    <span className="text-foreground font-medium">{form.buyer_name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground flex items-center gap-2"><Mail className="w-3.5 h-3.5" /> Email</span>
+                    <span className="text-foreground font-medium">{form.buyer_email}</span>
+                  </div>
+                  {form.buyer_phone && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground flex items-center gap-2"><Phone className="w-3.5 h-3.5" /> Telepon</span>
+                      <span className="text-foreground font-medium">{form.buyer_phone}</span>
+                    </div>
+                  )}
                 </div>
-                <div className="border-t border-border pt-4 space-y-2">
+
+                {/* Order items */}
+                <div className="space-y-3 mb-6">
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Detail Pesanan</h3>
                   {state.items.map((item) => (
-                    <div key={item.categoryId} className="flex justify-between text-sm">
-                      <span className="text-foreground">{item.categoryName} x{item.quantity}</span>
+                    <div key={item.categoryId} className="flex justify-between text-sm py-2 border-b border-border last:border-0">
+                      <span className="text-foreground">{item.categoryName} <span className="text-muted-foreground">x{item.quantity}</span></span>
                       <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
                     </div>
                   ))}
-                  <div className="flex justify-between text-sm pt-2 border-t border-border">
+                  <div className="flex justify-between text-sm pt-1">
                     <span className="text-muted-foreground">Biaya layanan (3%)</span>
                     <span className="text-foreground">{formatPrice(platformFee)}</span>
                   </div>
-                  <div className="flex justify-between text-base font-bold pt-2 border-t border-border">
-                    <span className="text-foreground">Total</span>
+                  <div className="flex justify-between text-base font-bold pt-3 border-t border-border">
+                    <span className="text-foreground">Total Pembayaran</span>
                     <span className="text-price">{formatPrice(grandTotal)}</span>
                   </div>
                 </div>
-                <div className="flex gap-3 mt-6">
-                  <Button onClick={() => setStep("form")} variant="outline">Kembali</Button>
-                  <Button onClick={handleSubmit} disabled={loading} className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Bayar Sekarang"}
+
+                <div className="flex gap-3">
+                  <Button onClick={() => setStep("form")} variant="outline" className="rounded-xl h-12 px-5">
+                    <ArrowLeft className="w-4 h-4 mr-1" /> Kembali
+                  </Button>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={loading}
+                    className="flex-1 h-12 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-md shadow-primary/20"
+                  >
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
+                      <>
+                        <ShieldCheck className="w-4 h-4 mr-1.5" />
+                        Bayar Sekarang
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
 
           {/* Right: Order Summary */}
           <div>
-            <div className="bg-card rounded-xl border border-border overflow-hidden lg:sticky lg:top-20">
-              <div className="p-4 bg-navbar">
-                <h3 className="text-sm font-bold text-navbar-foreground">Ringkasan Pesanan</h3>
+            <div className="bg-card rounded-2xl border border-border overflow-hidden lg:sticky lg:top-20" style={{ boxShadow: "var(--shadow-card)" }}>
+              <div className="p-4 bg-secondary">
+                <h3 className="text-sm font-bold text-secondary-foreground flex items-center gap-2">
+                  <Ticket className="w-4 h-4" />
+                  Ringkasan Pesanan
+                </h3>
               </div>
-              <div className="p-4 space-y-3">
-                <p className="font-semibold text-foreground text-sm">{state.eventTitle}</p>
-                {state.items.map((item) => (
-                  <div key={item.categoryId} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{item.categoryName} x{item.quantity}</span>
-                    <span className="text-foreground">{formatPrice(item.price * item.quantity)}</span>
-                  </div>
-                ))}
+              <div className="p-5 space-y-3">
+                <p className="font-semibold text-foreground text-sm leading-snug">{state.eventTitle}</p>
+                <div className="border-t border-border pt-3 space-y-2.5">
+                  {state.items.map((item) => (
+                    <div key={item.categoryId} className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">{item.categoryName} <span className="text-muted-foreground/60">x{item.quantity}</span></span>
+                      <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
                 <div className="border-t border-border pt-3 flex justify-between text-sm">
                   <span className="text-muted-foreground">Biaya layanan</span>
                   <span className="text-foreground">{formatPrice(platformFee)}</span>
                 </div>
                 <div className="border-t border-border pt-3 flex justify-between font-bold">
                   <span className="text-foreground">Total</span>
-                  <span className="text-price">{formatPrice(grandTotal)}</span>
+                  <span className="text-price text-lg">{formatPrice(grandTotal)}</span>
+                </div>
+              </div>
+              <div className="px-5 pb-5">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg p-3">
+                  <ShieldCheck className="w-4 h-4 text-available shrink-0" />
+                  <span>Transaksi aman & terenkripsi</span>
                 </div>
               </div>
             </div>

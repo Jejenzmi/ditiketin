@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import logoImg from "@/assets/logo-ditiketin.png";
 
 const Footer = () => {
   return (
@@ -7,9 +8,8 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-10 md:py-14">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center mb-4">
-              <span className="text-navbar-foreground text-xl font-bold tracking-tight">Di</span>
-              <span className="bg-primary text-primary-foreground text-xl font-bold px-2 py-0.5 rounded-lg ml-0.5">tiketin</span>
+            <div className="mb-4">
+              <img src={logoImg} alt="Ditiketin" className="h-7" />
             </div>
             <p className="text-sm text-navbar-foreground/60 leading-relaxed max-w-xs">
               Platform tiket event dan atraksi terpercaya di Indonesia. Beli tiket mudah, aman, dan cepat.
