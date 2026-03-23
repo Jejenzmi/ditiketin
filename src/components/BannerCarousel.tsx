@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { type Event, formatDateShort, formatPrice } from "@/lib/events";
 import { motion, AnimatePresence } from "framer-motion";
