@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { useEvent, useTicketCategories, formatPrice, formatDate, formatTime, formatDateShort, categoryLabels } from "@/lib/events";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const EventDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: event, isLoading: eventLoading } = useEvent(slug || "");
   const { data: categories, isLoading: catLoading } = useTicketCategories(event?.id || "");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [showTicketSheet, setShowTicketSheet] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -71,27 +72,108 @@ const EventDetail = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+  const TicketSelection = () => (
+    <>
+      {catLoading ? (
+        <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+      ) : categories && categories.length > 0 ? (
+        <div className="divide-y divide-border">
+          {categories.map((cat) => {
+            const remaining = cat.quota - cat.sold;
+            const isSoldOut = remaining <= 0;
+            const qty = quantities[cat.id] || 0;
+            return (
+              <div key={cat.id} className={`p-4 transition-colors ${qty > 0 ? "bg-primary/5" : "hover:bg-muted/30"}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
+                    {cat.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{cat.description}</p>}
+                    <p className="text-sm font-bold text-accent mt-1.5">{formatPrice(cat.price)}</p>
+                    <span className={`text-[10px] font-semibold mt-1 inline-block px-2 py-0.5 rounded-full ${isSoldOut ? "text-destructive bg-destructive/10" : remaining <= 20 ? "text-accent bg-accent/10" : "text-available bg-available/10"}`}>
+                      {isSoldOut ? "Habis" : `Sisa ${remaining}`}
+                    </span>
+                  </div>
+                  {!isSoldOut && (
+                    <div className="flex items-center gap-1.5 shrink-0 mt-1">
+                      <button
+                        onClick={() => updateQty(cat.id, -1)}
+                        disabled={qty === 0}
+                        className="w-9 h-9 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-primary/10 hover:border-primary/30 transition-all active:scale-90"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-8 text-center text-sm font-bold text-foreground">{qty}</span>
+                      <button
+                        onClick={() => updateQty(cat.id, 1)}
+                        disabled={qty >= Math.min(10, remaining)}
+                        className="w-9 h-9 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-primary/10 hover:border-primary/30 transition-all active:scale-90"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="p-8 text-center">
+          <Ticket className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">Belum ada tiket tersedia</p>
+        </div>
+      )}
+    </>
+  );
 
-      {/* Hero Image */}
+  return (
+    <div className="min-h-screen bg-background pb-20 md:pb-0">
+      {/* Mobile: Floating back + actions bar */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 safe-area-top">
+        <div className="flex items-center justify-between px-4 pt-3 pb-2">
+          <button
+            onClick={() => navigate(-1)}
+            className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform"
+          >
+            <ArrowLeft className="w-5 h-5 text-white" />
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleShare}
+              className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform"
+            >
+              <Share2 className="w-4 h-4 text-white" />
+            </button>
+            <button className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform">
+              <Heart className="w-4 h-4 text-white" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop: Normal navbar */}
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+
+      {/* Hero Image — edge-to-edge on mobile */}
       <div className="relative w-full overflow-hidden bg-secondary">
-        <div className="aspect-[16/6] md:aspect-[16/5] relative">
+        <div className="aspect-[3/2] md:aspect-[16/5] relative">
           <img
             src={event.image_url || "/placeholder.svg"}
             alt={event.title}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-secondary/70 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/40 to-transparent" />
+          <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-secondary/70 via-transparent to-transparent" />
         </div>
 
+        {/* Content overlay on image */}
         <div className="absolute bottom-0 left-0 right-0">
-          <div className="container mx-auto px-4 pb-6 md:pb-10">
+          <div className="container mx-auto px-4 pb-5 md:pb-10">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              {/* Breadcrumb */}
-              <div className="flex items-center gap-2 text-white/50 text-xs mb-4">
+              {/* Desktop breadcrumb */}
+              <div className="hidden md:flex items-center gap-2 text-white/50 text-xs mb-4">
                 <Link to="/" className="hover:text-white flex items-center gap-1 transition-colors">
                   <ArrowLeft className="w-3 h-3" /> Home
                 </Link>
@@ -102,35 +184,68 @@ const EventDetail = () => {
               </div>
 
               {/* Tags */}
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+              <div className="flex items-center gap-2 mb-2 md:mb-3 flex-wrap">
+                <span className="inline-flex items-center gap-1 text-[11px] md:text-xs font-medium text-white/90 bg-white/10 backdrop-blur-md px-2.5 py-1 md:px-3 md:py-1.5 rounded-full border border-white/10">
                   <Calendar className="w-3 h-3" /> {formatDateShort(event.event_date)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                <span className="inline-flex items-center gap-1 text-[11px] md:text-xs font-medium text-white/90 bg-white/10 backdrop-blur-md px-2.5 py-1 md:px-3 md:py-1.5 rounded-full border border-white/10">
                   <MapPin className="w-3 h-3" /> {event.city}
                 </span>
-                <span className="inline-flex items-center text-xs font-semibold text-accent-foreground bg-accent/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+                <span className="inline-flex items-center text-[11px] md:text-xs font-semibold text-accent-foreground bg-accent/90 backdrop-blur-md px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm">
                   {categoryLabels[event.category] || event.category}
                 </span>
               </div>
 
-              <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight max-w-3xl">
+              <h1 className="text-xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight max-w-3xl">
                 {event.title}
               </h1>
 
               {event.short_description && (
-                <p className="text-sm md:text-base text-white/50 mt-2 max-w-xl line-clamp-2">{event.short_description}</p>
+                <p className="text-xs md:text-base text-white/50 mt-1.5 md:mt-2 max-w-xl line-clamp-2">{event.short_description}</p>
               )}
             </motion.div>
           </div>
         </div>
       </div>
 
-      {/* Quick info bar */}
-      <div className="border-b border-border bg-card/80 backdrop-blur-lg">
+      {/* Mobile: Quick info chips (horizontal scroll) */}
+      <div className="md:hidden overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="flex items-center gap-2 shrink-0 bg-card rounded-xl border border-border px-3 py-2.5 shadow-sm">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Calendar className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground">Tanggal</p>
+              <p className="text-xs font-semibold text-foreground">{formatDateShort(event.event_date)}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 bg-card rounded-xl border border-border px-3 py-2.5 shadow-sm">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Clock className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground">Waktu</p>
+              <p className="text-xs font-semibold text-foreground">{formatTime(event.event_date)} WIB</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 bg-card rounded-xl border border-border px-3 py-2.5 shadow-sm">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+              <MapPin className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground">Lokasi</p>
+              <p className="text-xs font-semibold text-foreground">{event.venue_name}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop: Quick info bar */}
+      <div className="hidden md:block border-b border-border bg-card/80 backdrop-blur-lg">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between py-3.5 gap-4 overflow-x-auto scrollbar-hide">
-            <div className="flex items-center gap-5 md:gap-6 shrink-0">
+          <div className="flex items-center justify-between py-3.5 gap-4">
+            <div className="flex items-center gap-6 shrink-0">
               <div className="flex items-center gap-2 text-sm">
                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Calendar className="w-3.5 h-3.5 text-primary" />
@@ -165,22 +280,22 @@ const EventDetail = () => {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="container mx-auto px-4 py-5 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-8">
           {/* Left: Description & Info */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
-            className="lg:col-span-2 space-y-8"
+            className="lg:col-span-2 space-y-5 md:space-y-8"
           >
             {/* Description */}
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-1.5 h-7 bg-gradient-to-b from-primary to-accent rounded-full" />
-                <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">Tentang Event Ini</h2>
+              <div className="flex items-center gap-2.5 mb-3 md:mb-4">
+                <div className="w-1 h-6 md:w-1.5 md:h-7 bg-gradient-to-b from-primary to-accent rounded-full" />
+                <h2 className="text-lg md:text-2xl font-bold text-foreground tracking-tight">Tentang Event Ini</h2>
               </div>
-              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+              <div className="bg-card rounded-2xl border border-border p-4 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
                 <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
                   {event.description || "Deskripsi belum tersedia."}
                 </p>
@@ -189,12 +304,12 @@ const EventDetail = () => {
 
             {/* Event Info */}
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-1.5 h-7 bg-gradient-to-b from-primary to-accent rounded-full" />
-                <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">Detail Event</h2>
+              <div className="flex items-center gap-2.5 mb-3 md:mb-4">
+                <div className="w-1 h-6 md:w-1.5 md:h-7 bg-gradient-to-b from-primary to-accent rounded-full" />
+                <h2 className="text-lg md:text-2xl font-bold text-foreground tracking-tight">Detail Event</h2>
               </div>
-              <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="bg-card rounded-2xl border border-border p-4 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                   <InfoItem icon={Calendar} label="Tanggal" value={formatDate(event.event_date)} />
                   <InfoItem icon={Clock} label="Waktu" value={`${formatTime(event.event_date)}${event.event_end_date ? ` - ${formatTime(event.event_end_date)}` : ""} WIB`} />
                   <InfoItem icon={MapPin} label="Lokasi" value={`${event.venue_name}${event.venue_address ? `, ${event.venue_address}` : ""}, ${event.city}`} />
@@ -202,14 +317,27 @@ const EventDetail = () => {
                 </div>
               </div>
             </div>
+
+            {/* Mobile: Ticket selection inline */}
+            <div className="md:hidden">
+              <div className="flex items-center gap-2.5 mb-3">
+                <div className="w-1 h-6 bg-gradient-to-b from-primary to-accent rounded-full" />
+                <h2 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
+                  <Ticket className="w-4 h-4 text-primary" /> Pilih Tiket
+                </h2>
+              </div>
+              <div className="bg-card rounded-2xl border border-border overflow-hidden" style={{ boxShadow: "var(--shadow-card)" }}>
+                <TicketSelection />
+              </div>
+            </div>
           </motion.div>
 
-          {/* Right: Ticket Selection */}
+          {/* Desktop: Right sidebar ticket selection */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="lg:col-span-1"
+            className="hidden md:block lg:col-span-1"
           >
             <div className="lg:sticky lg:top-20">
               <div className="bg-card rounded-2xl border border-border overflow-hidden" style={{ boxShadow: "var(--shadow-card)" }}>
@@ -222,57 +350,9 @@ const EventDetail = () => {
                   )}
                 </div>
 
-                {catLoading ? (
-                  <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-                ) : categories && categories.length > 0 ? (
-                  <div className="divide-y divide-border">
-                    {categories.map((cat) => {
-                      const remaining = cat.quota - cat.sold;
-                      const isSoldOut = remaining <= 0;
-                      const qty = quantities[cat.id] || 0;
-                      return (
-                        <div key={cat.id} className={`p-4 transition-colors ${qty > 0 ? "bg-primary/5" : "hover:bg-muted/30"}`}>
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-semibold text-foreground text-sm">{cat.name}</h4>
-                              {cat.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{cat.description}</p>}
-                              <p className="text-sm font-bold text-accent mt-1.5">{formatPrice(cat.price)}</p>
-                              <span className={`text-[10px] font-semibold mt-1 inline-block px-2 py-0.5 rounded-full ${isSoldOut ? "text-destructive bg-destructive/10" : remaining <= 20 ? "text-accent bg-accent/10" : "text-available bg-available/10"}`}>
-                                {isSoldOut ? "Habis" : `Sisa ${remaining}`}
-                              </span>
-                            </div>
-                            {!isSoldOut && (
-                              <div className="flex items-center gap-1.5 shrink-0 mt-1">
-                                <button
-                                  onClick={() => updateQty(cat.id, -1)}
-                                  disabled={qty === 0}
-                                  className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-primary/10 hover:border-primary/30 transition-all"
-                                >
-                                  <Minus className="w-3.5 h-3.5" />
-                                </button>
-                                <span className="w-7 text-center text-sm font-bold text-foreground">{qty}</span>
-                                <button
-                                  onClick={() => updateQty(cat.id, 1)}
-                                  disabled={qty >= Math.min(10, remaining)}
-                                  className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-foreground disabled:opacity-20 hover:bg-primary/10 hover:border-primary/30 transition-all"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="p-8 text-center">
-                    <Ticket className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">Belum ada tiket tersedia</p>
-                  </div>
-                )}
+                <TicketSelection />
 
-                {/* Summary & CTA */}
+                {/* Desktop summary */}
                 {totalTickets > 0 && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
@@ -295,7 +375,7 @@ const EventDetail = () => {
                     </div>
                     <Button
                       onClick={handleCheckout}
-                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl h-12 text-sm shadow-lg shadow-primary/25 transition-all"
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl h-12 text-sm shadow-lg shadow-primary/25 transition-all active:scale-[0.98]"
                     >
                       Beli Sekarang
                     </Button>
@@ -311,14 +391,42 @@ const EventDetail = () => {
         </div>
       </div>
 
-      <Footer />
+      {/* Mobile: Sticky bottom CTA bar */}
+      <AnimatePresence>
+        {totalTickets > 0 && (
+          <motion.div
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+            exit={{ y: 100 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-xl border-t border-border safe-area-bottom"
+          >
+            <div className="flex items-center justify-between px-4 py-3">
+              <div>
+                <span className="text-[10px] text-muted-foreground">{totalTickets} tiket</span>
+                <p className="text-lg font-bold text-accent">{formatPrice(totalAmount)}</p>
+              </div>
+              <Button
+                onClick={handleCheckout}
+                className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl h-11 px-6 text-sm shadow-lg shadow-primary/25 active:scale-95 transition-all"
+              >
+                Beli Sekarang
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 };
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: any; label: string; value: string }) => (
   <div className="flex items-start gap-3">
-    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center shrink-0">
+    <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center shrink-0">
       <Icon className="w-4 h-4 text-primary" />
     </div>
     <div>
