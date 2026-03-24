@@ -105,8 +105,10 @@ const Analytics = () => {
 
   const summaryStats = [
     { label: "Total Pendapatan", value: formatPrice(totalRevenue), icon: DollarSign, gradient: "from-accent/20 to-accent/5", iconColor: "text-accent" },
+    { label: "Pendapatan Merchant", value: formatPrice(totalMerchantRevenue), icon: TrendingUp, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Fee Platform", value: formatPrice(totalPlatformFee), icon: Percent, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
     { label: "Total Pesanan", value: totalOrders.toString(), icon: ShoppingBag, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Pesanan Terbayar", value: paidOrders.toString(), icon: CreditCard, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Pesanan Terbayar", value: paidOrdersCount.toString(), icon: CreditCard, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
     { label: "Total Check-in", value: totalCheckedIn.toString(), icon: CheckCircle, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
   ];
 
