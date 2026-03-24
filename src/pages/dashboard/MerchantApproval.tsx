@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock, Eye, ExternalLink, Image } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const MerchantApproval = () => {
   const { role } = useAuth();
@@ -17,6 +18,8 @@ const MerchantApproval = () => {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewLabel, setPreviewLabel] = useState("");
 
   const { data: applications, isLoading } = useQuery({
     queryKey: ["merchant-applications"],
@@ -150,6 +153,31 @@ const MerchantApproval = () => {
                   <div className="flex items-center gap-2"><CreditCard className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span className="text-muted-foreground">KTP:</span><span className="text-foreground font-medium">{app.ktp_number}</span></div>
                   {app.npwp_number && <div className="flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span className="text-muted-foreground">NPWP:</span><span className="text-foreground font-medium">{app.npwp_number}</span></div>}
                 </div>
+
+                {/* Document previews */}
+                {(app.ktp_file_url || app.npwp_file_url) && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {app.ktp_file_url && (
+                      <button
+                        type="button"
+                        onClick={() => { setPreviewUrl(app.ktp_file_url); setPreviewLabel("Dokumen KTP - " + app.pic_name); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 text-accent text-xs font-medium hover:bg-accent/20 transition-colors"
+                      >
+                        <Image className="w-3.5 h-3.5" /> Lihat KTP
+                      </button>
+                    )}
+                    {app.npwp_file_url && (
+                      <button
+                        type="button"
+                        onClick={() => { setPreviewUrl(app.npwp_file_url); setPreviewLabel("Dokumen NPWP - " + app.pic_name); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                      >
+                        <Image className="w-3.5 h-3.5" /> Lihat NPWP
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {app.company_address && <p className="text-xs text-muted-foreground">📍 {app.company_address}</p>}
                 {app.rejection_reason && <p className="text-xs text-destructive">Alasan ditolak: {app.rejection_reason}</p>}
 
@@ -183,6 +211,28 @@ const MerchantApproval = () => {
           ))}
         </div>
       )}
+      {/* Document preview dialog */}
+      <Dialog open={!!previewUrl} onOpenChange={(open) => { if (!open) setPreviewUrl(null); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] p-0 overflow-hidden">
+          <DialogTitle className="px-5 pt-4 pb-2 text-sm font-semibold flex items-center justify-between">
+            {previewLabel}
+            {previewUrl && (
+              <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline inline-flex items-center gap-1 font-normal">
+                Buka tab baru <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </DialogTitle>
+          <div className="px-5 pb-5 overflow-auto max-h-[70vh]">
+            {previewUrl && (
+              previewUrl.match(/\.pdf/i) ? (
+                <iframe src={previewUrl} className="w-full h-[60vh] rounded-lg border border-border" />
+              ) : (
+                <img src={previewUrl} alt={previewLabel} className="w-full rounded-lg object-contain max-h-[60vh]" />
+              )
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
