@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { formatPrice } from "@/lib/events";
 import { useState, useMemo } from "react";
-import { DollarSign, ShoppingBag, CreditCard, CheckCircle, TrendingUp, BarChart3 } from "lucide-react";
+import { DollarSign, ShoppingBag, CreditCard, CheckCircle, TrendingUp, BarChart3, Percent } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -66,16 +66,34 @@ const Analytics = () => {
   }, [hourlyTrend]);
 
   const isLoading = eventsLoading || ordersLoading;
-  const totalRevenue = orders?.reduce((sum, o) => sum + (o.status === "paid" ? o.total_amount : 0), 0) || 0;
+  const paidOrders = orders?.filter((o) => o.status === "paid") || [];
+  const totalRevenue = paidOrders.reduce((sum, o) => sum + o.total_amount, 0);
+  const totalPlatformFee = paidOrders.reduce((sum, o) => sum + o.platform_fee, 0);
+  const totalMerchantRevenue = totalRevenue - totalPlatformFee;
   const totalOrders = orders?.length || 0;
-  const paidOrders = orders?.filter((o) => o.status === "paid").length || 0;
+  const paidOrdersCount = paidOrders.length;
   const totalCheckedIn = checkedInTickets?.length || 0;
 
   const revenueByEvent = events?.map((event) => {
-    const eventOrders = orders?.filter((o) => o.event_id === event.id && o.status === "paid") || [];
+    const eventOrders = paidOrders.filter((o) => o.event_id === event.id);
     const revenue = eventOrders.reduce((sum, o) => sum + o.total_amount, 0);
-    return { name: event.title.length > 20 ? event.title.slice(0, 20) + "..." : event.title, revenue };
+    const platformFee = eventOrders.reduce((sum, o) => sum + o.platform_fee, 0);
+    const merchantRevenue = revenue - platformFee;
+    const feePercent = (event as any).platform_fee_percent ?? 3;
+    return {
+      name: event.title.length > 20 ? event.title.slice(0, 20) + "..." : event.title,
+      fullName: event.title,
+      revenue,
+      platformFee,
+      merchantRevenue,
+      feePercent,
+    };
   }).filter((e) => e.revenue > 0) || [];
+
+  const revenueSplitPie = [
+    { name: "Merchant", value: totalMerchantRevenue },
+    { name: "Platform Fee", value: totalPlatformFee },
+  ].filter((d) => d.value > 0);
 
   const categoryCount: Record<string, number> = {};
   events?.forEach((e) => { categoryCount[e.category] = (categoryCount[e.category] || 0) + 1; });
@@ -87,8 +105,10 @@ const Analytics = () => {
 
   const summaryStats = [
     { label: "Total Pendapatan", value: formatPrice(totalRevenue), icon: DollarSign, gradient: "from-accent/20 to-accent/5", iconColor: "text-accent" },
+    { label: "Pendapatan Merchant", value: formatPrice(totalMerchantRevenue), icon: TrendingUp, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Fee Platform", value: formatPrice(totalPlatformFee), icon: Percent, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
     { label: "Total Pesanan", value: totalOrders.toString(), icon: ShoppingBag, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Pesanan Terbayar", value: paidOrders.toString(), icon: CreditCard, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
+    { label: "Pesanan Terbayar", value: paidOrdersCount.toString(), icon: CreditCard, gradient: "from-available/20 to-available/5", iconColor: "text-available" },
     { label: "Total Check-in", value: totalCheckedIn.toString(), icon: CheckCircle, gradient: "from-primary/20 to-primary/5", iconColor: "text-primary" },
   ];
 
@@ -104,7 +124,7 @@ const Analytics = () => {
       ) : (
         <>
           {/* Summary cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-8">
             {summaryStats.map((stat, i) => (
               <motion.div
                 key={stat.label}
@@ -179,32 +199,91 @@ const Analytics = () => {
             )}
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Revenue chart */}
-            {revenueByEvent.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.3 }}
-                className="bg-card rounded-2xl border border-border p-5 md:p-6"
-                style={{ boxShadow: "var(--shadow-card)" }}
-              >
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent/15 to-accent/5 flex items-center justify-center">
-                    <BarChart3 className="w-4 h-4 text-accent" />
-                  </div>
-                  <h3 className="text-sm font-bold text-foreground">Pendapatan per Event</h3>
+          {/* Revenue Split Section */}
+          {revenueByEvent.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.25 }}
+              className="bg-card rounded-2xl border border-border p-5 md:p-6 mb-6"
+              style={{ boxShadow: "var(--shadow-card)" }}
+            >
+              <div className="flex items-center gap-2 mb-5">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent/15 to-accent/5 flex items-center justify-center">
+                  <Percent className="w-4 h-4 text-accent" />
                 </div>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={revenueByEvent}>
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                    <Tooltip formatter={(value: number) => formatPrice(value)} contentStyle={{ borderRadius: 12, border: "1px solid hsl(265,12%,91%)", fontSize: 12 }} />
-                    <Bar dataKey="revenue" fill="hsl(265,65%,52%)" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </motion.div>
-            )}
+                <h3 className="text-sm font-bold text-foreground">Revenue Split: Platform vs Merchant</h3>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Stacked bar chart */}
+                <div className="lg:col-span-2">
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={revenueByEvent}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(265,12%,91%)" />
+                      <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <Tooltip
+                        formatter={(value: number, name: string) => [formatPrice(value), name === "merchantRevenue" ? "Merchant" : "Platform Fee"]}
+                        contentStyle={{ borderRadius: 12, border: "1px solid hsl(265,12%,91%)", fontSize: 12 }}
+                      />
+                      <Bar dataKey="merchantRevenue" stackId="a" fill="hsl(155,65%,40%)" radius={[0, 0, 0, 0]} name="merchantRevenue" />
+                      <Bar dataKey="platformFee" stackId="a" fill="hsl(265,65%,52%)" radius={[4, 4, 0, 0]} name="platformFee" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                {/* Pie chart */}
+                <div>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <PieChart>
+                      <Pie data={revenueSplitPie} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value" label={({ name, value }) => `${name}: ${formatPrice(value)}`}>
+                        <Cell fill="hsl(155,65%,40%)" />
+                        <Cell fill="hsl(265,65%,52%)" />
+                      </Pie>
+                      <Tooltip formatter={(value: number) => formatPrice(value)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="flex justify-center gap-4 text-xs mt-2">
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ background: "hsl(155,65%,40%)" }} /> Merchant</span>
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ background: "hsl(265,65%,52%)" }} /> Platform</span>
+                  </div>
+                </div>
+              </div>
+              {/* Per-event table */}
+              <div className="mt-6 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-muted-foreground text-xs">
+                      <th className="text-left py-2 font-medium">Event</th>
+                      <th className="text-right py-2 font-medium">Fee %</th>
+                      <th className="text-right py-2 font-medium">Total</th>
+                      <th className="text-right py-2 font-medium">Platform</th>
+                      <th className="text-right py-2 font-medium">Merchant</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {revenueByEvent.map((e) => (
+                      <tr key={e.name} className="border-b border-border/50">
+                        <td className="py-2.5 text-foreground font-medium max-w-[180px] truncate" title={e.fullName}>{e.name}</td>
+                        <td className="py-2.5 text-right text-primary font-semibold">{e.feePercent}%</td>
+                        <td className="py-2.5 text-right text-foreground">{formatPrice(e.revenue)}</td>
+                        <td className="py-2.5 text-right" style={{ color: "hsl(265,65%,52%)" }}>{formatPrice(e.platformFee)}</td>
+                        <td className="py-2.5 text-right font-semibold" style={{ color: "hsl(155,65%,40%)" }}>{formatPrice(e.merchantRevenue)}</td>
+                      </tr>
+                    ))}
+                    <tr className="font-bold">
+                      <td className="py-2.5 text-foreground">Total</td>
+                      <td className="py-2.5"></td>
+                      <td className="py-2.5 text-right text-foreground">{formatPrice(totalRevenue)}</td>
+                      <td className="py-2.5 text-right" style={{ color: "hsl(265,65%,52%)" }}>{formatPrice(totalPlatformFee)}</td>
+                      <td className="py-2.5 text-right" style={{ color: "hsl(155,65%,40%)" }}>{formatPrice(totalMerchantRevenue)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* Category pie */}
             {categoryData.length > 0 && (
