@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users, Share2, Heart, ArrowLeft, Loader2, Ticket, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useTrackView, useWishlist } from "@/hooks/useBehavior";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
