@@ -34,6 +34,7 @@ const ScannerPage = lazy(() => import("./pages/dashboard/ScannerPage"));
 const AttendeeList = lazy(() => import("./pages/dashboard/AttendeeList"));
 const AdminManageRoles = lazy(() => import("./pages/dashboard/AdminManageRoles"));
 const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperManagement"));
+const OrdersList = lazy(() => import("./pages/dashboard/OrdersList"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
