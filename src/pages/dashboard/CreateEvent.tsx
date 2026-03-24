@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Loader2, ArrowLeft, Sparkles, MapPin, Calendar, Type, Image, DollarSign } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const categories = [
   { value: "musik", label: "🎵 Musik" },
@@ -25,6 +26,7 @@ const CreateEvent = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -53,17 +55,25 @@ const CreateEvent = () => {
     return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now().toString(36);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
+  const validateForm = () => {
+    if (!user) return false;
     if (!form.title || !form.venue_name || !form.city || !form.event_date) {
       toast.error("Mohon lengkapi field yang wajib diisi");
-      return;
+      return false;
     }
+    return true;
+  };
 
+  const handleSubmitClick = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmSave = async () => {
+    if (!user) return;
     setLoading(true);
     const slug = generateSlug(form.title);
-
     const feeChanged = form.platform_fee_percent !== 3;
     const { error } = await supabase.from("events").insert({
       ...form,
@@ -96,7 +106,7 @@ const CreateEvent = () => {
       </motion.div>
 
       <motion.form
-        onSubmit={handleSubmit}
+        onSubmit={handleSubmitClick}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.1 }}
@@ -237,6 +247,15 @@ const CreateEvent = () => {
           </Button>
         </div>
       </motion.form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Simpan Event?"
+        description={`Event "${form.title}" akan disimpan sebagai ${form.status === "published" ? "Published" : "Draft"}.`}
+        confirmLabel="Ya, Simpan"
+        onConfirm={handleConfirmSave}
+      />
     </div>
   );
 };

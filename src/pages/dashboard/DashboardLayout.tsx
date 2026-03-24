@@ -1,14 +1,16 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2 } from "lucide-react";
+import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const DashboardLayout = () => {
   const { user, loading, role, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -21,14 +23,17 @@ const DashboardLayout = () => {
   if (!user) return null;
 
   const isSuperadmin = role === "superadmin";
+  const isMerchant = role === "merchant";
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { label: "Event Saya", path: "/dashboard/events", icon: List },
-    { label: "Buat Event", path: "/dashboard/events/create", icon: CalendarPlus },
-    { label: "Gate Keeper", path: "/dashboard/gate-keepers", icon: Users },
-    { label: "Scanner", path: "/dashboard/scanner", icon: ScanLine },
-    { label: "Analytics", path: "/dashboard/analytics", icon: BarChart3 },
+    ...(isMerchant || isSuperadmin ? [
+      { label: "Event Saya", path: "/dashboard/events", icon: List },
+      { label: "Buat Event", path: "/dashboard/events/create", icon: CalendarPlus },
+      { label: "Gate Keeper", path: "/dashboard/gate-keepers", icon: Users },
+      { label: "Scanner", path: "/dashboard/scanner", icon: ScanLine },
+      { label: "Analytics", path: "/dashboard/analytics", icon: BarChart3 },
+    ] : []),
     ...(isSuperadmin ? [
       { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
       { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
@@ -85,15 +90,17 @@ const DashboardLayout = () => {
         })}
       </nav>
 
-      <div className="px-3 mb-3">
-        <Link
-          to="/dashboard/events/create"
-          onClick={() => setSidebarOpen(false)}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-accent to-accent/80 text-accent-foreground hover:opacity-90 transition-opacity shadow-md shadow-accent/20"
-        >
-          <Sparkles className="w-4 h-4" /> Buat Event Baru
-        </Link>
-      </div>
+      {(isMerchant || isSuperadmin) && (
+        <div className="px-3 mb-3">
+          <Link
+            to="/dashboard/events/create"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-accent to-accent/80 text-accent-foreground hover:opacity-90 transition-opacity shadow-md shadow-accent/20"
+          >
+            <Sparkles className="w-4 h-4" /> Buat Event Baru
+          </Link>
+        </div>
+      )}
 
       <div className="p-4 mx-3 mb-3 rounded-xl bg-sidebar-accent/50 border border-sidebar-border/10">
         <div className="flex items-center gap-3 mb-2">
@@ -110,7 +117,7 @@ const DashboardLayout = () => {
           </div>
         </div>
         <button
-          onClick={signOut}
+          onClick={() => setLogoutOpen(true)}
           className="flex items-center gap-2 text-xs text-sidebar-foreground/50 hover:text-destructive transition-colors w-full px-1 py-1 rounded-lg hover:bg-destructive/10"
         >
           <LogOut className="w-3.5 h-3.5" /> Keluar
@@ -151,6 +158,16 @@ const DashboardLayout = () => {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        title="Keluar dari akun?"
+        description="Kamu akan keluar dari dashboard. Pastikan semua perubahan sudah tersimpan."
+        confirmLabel="Ya, Keluar"
+        variant="destructive"
+        onConfirm={signOut}
+      />
     </div>
   );
 };

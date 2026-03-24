@@ -9,6 +9,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Loader2, ArrowLeft, Sparkles, MapPin, Calendar, DollarSign } from "lucide-react";
 import { motion } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const categories = [
   { value: "musik", label: "🎵 Musik" },
@@ -26,6 +27,7 @@ const EditEvent = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [form, setForm] = useState({
     title: "", category: "musik", type: "event" as "event" | "atraksi",
@@ -57,8 +59,13 @@ const EditEvent = () => {
 
   const updateField = (field: string, value: any) => setForm(prev => ({ ...prev, [field]: value }));
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitClick = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user || !id) return;
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmSave = async () => {
     if (!user || !id) return;
     setLoading(true);
     const feeChanged = form.platform_fee_percent !== 3;
@@ -89,7 +96,7 @@ const EditEvent = () => {
         <p className="text-sm text-muted-foreground mb-8">Perbarui detail event kamu</p>
       </motion.div>
 
-      <motion.form onSubmit={handleSubmit} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} className="space-y-6">
+      <motion.form onSubmit={handleSubmitClick} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} className="space-y-6">
         {/* Basic Info */}
         <div className="bg-card rounded-2xl border border-border p-6 md:p-8" style={{ boxShadow: "var(--shadow-card)" }}>
           <div className="flex items-center gap-2 mb-5">
@@ -171,15 +178,9 @@ const EditEvent = () => {
             <div>
               <Label className="text-sm text-foreground font-medium">Fee Platform (%)</Label>
               <Input type="number" step="0.01" min="0" max="100" value={form.platform_fee_percent} onChange={(e) => updateField("platform_fee_percent", Number(e.target.value))} className="mt-1.5 h-11 rounded-xl" />
-              {form.fee_status === "pending_approval" && (
-                <p className="text-xs text-primary mt-1">⏳ Menunggu persetujuan superadmin</p>
-              )}
-              {form.fee_status === "rejected" && (
-                <p className="text-xs text-destructive mt-1">❌ Fee ditolak, gunakan default 3%</p>
-              )}
-              {form.platform_fee_percent !== 3 && form.fee_status !== "pending_approval" && (
-                <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>
-              )}
+              {form.fee_status === "pending_approval" && <p className="text-xs text-primary mt-1">⏳ Menunggu persetujuan superadmin</p>}
+              {form.fee_status === "rejected" && <p className="text-xs text-destructive mt-1">❌ Fee ditolak, gunakan default 3%</p>}
+              {form.platform_fee_percent !== 3 && form.fee_status !== "pending_approval" && <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>}
             </div>
           </div>
         </div>
@@ -191,6 +192,15 @@ const EditEvent = () => {
           <Button type="button" variant="outline" onClick={() => navigate("/dashboard/events")} className="h-12 px-6 rounded-xl">Batal</Button>
         </div>
       </motion.form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Simpan Perubahan?"
+        description={`Perubahan pada event "${form.title}" akan disimpan.`}
+        confirmLabel="Ya, Simpan"
+        onConfirm={handleConfirmSave}
+      />
     </div>
   );
 };

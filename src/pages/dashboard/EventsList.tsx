@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizerEvents, useDeleteEvent } from "@/lib/organizer";
 import { Link } from "react-router-dom";
@@ -5,16 +6,18 @@ import { Plus, Pencil, Trash2, Eye, Users, CalendarDays, MapPin, ShoppingBag } f
 import { formatPrice } from "@/lib/events";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const EventsList = () => {
   const { user } = useAuth();
   const { data: events, isLoading } = useOrganizerEvents(user?.id || "");
   const deleteEvent = useDeleteEvent();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Hapus event "${title}"?`)) return;
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteEvent.mutateAsync(id);
+      await deleteEvent.mutateAsync(deleteTarget.id);
       toast.success("Event berhasil dihapus");
     } catch {
       toast.error("Gagal menghapus event");
@@ -107,7 +110,7 @@ const EventsList = () => {
                         <Link to={`/dashboard/events/edit/${event.id}`} className="p-2 rounded-xl hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary" title="Edit">
                           <Pencil className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDelete(event.id, event.title)} className="p-2 rounded-xl hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive" title="Hapus">
+                        <button onClick={() => setDeleteTarget({ id: event.id, title: event.title })} className="p-2 rounded-xl hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive" title="Hapus">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -134,6 +137,16 @@ const EventsList = () => {
           </Link>
         </motion.div>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title="Hapus Event?"
+        description={`Event "${deleteTarget?.title}" akan dihapus secara permanen. Tindakan ini tidak bisa dibatalkan.`}
+        confirmLabel="Ya, Hapus"
+        variant="destructive"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 };
