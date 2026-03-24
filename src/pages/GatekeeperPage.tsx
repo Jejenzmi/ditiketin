@@ -1,12 +1,11 @@
-import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { LogOut, ScanLine, Sparkles } from "lucide-react";
+import { LogOut, ScanLine } from "lucide-react";
 import { motion } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Html5Qrcode } from "html5-qrcode";
-import { CheckCircle, XCircle, Camera, StopCircle, Loader2, Ticket, AlertCircle } from "lucide-react";
+import { CheckCircle, XCircle, Camera, StopCircle, Loader2, Ticket, AlertCircle, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateShort } from "@/lib/events";
 import logoImg from "@/assets/logo-ditiketin.png";
@@ -17,13 +16,64 @@ interface ScanResult {
   ticket?: any;
 }
 
+interface AssignedEvent {
+  event_id: string;
+  event_title: string;
+}
+
+interface EventStats {
+  event_id: string;
+  total: number;
+  checked_in: number;
+}
+
+// Feedback helpers
+const playFeedback = (type: "success" | "error" | "warning") => {
+  // Vibration
+  if (navigator.vibrate) {
+    if (type === "success") navigator.vibrate([100, 50, 100]);
+    else if (type === "error") navigator.vibrate([300]);
+    else navigator.vibrate([200, 100, 200]);
+  }
+
+  // Sound via Web Audio API
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.value = 0.3;
+
+    if (type === "success") {
+      osc.frequency.value = 880;
+      osc.type = "sine";
+      osc.start();
+      setTimeout(() => { osc.frequency.value = 1100; }, 100);
+      setTimeout(() => { osc.stop(); ctx.close(); }, 250);
+    } else if (type === "error") {
+      osc.frequency.value = 300;
+      osc.type = "square";
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 400);
+    } else {
+      osc.frequency.value = 600;
+      osc.type = "triangle";
+      osc.start();
+      setTimeout(() => { osc.frequency.value = 400; }, 150);
+      setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+    }
+  } catch {}
+};
+
 const GatekeeperPage = () => {
   const { user, signOut } = useAuth();
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [processing, setProcessing] = useState(false);
   const [manualQr, setManualQr] = useState("");
-  const [assignedEvents, setAssignedEvents] = useState<string[]>([]);
+  const [assignedEvents, setAssignedEvents] = useState<AssignedEvent[]>([]);
+  const [eventStats, setEventStats] = useState<EventStats[]>([]);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const containerRef = useRef<string>("gk-qr-reader-" + Date.now());
 
@@ -33,12 +83,62 @@ const GatekeeperPage = () => {
     const loadEvents = async () => {
       const { data } = await supabase
         .from("gate_keepers")
-        .select("event_id")
+        .select("event_id, events(title)")
         .eq("user_id", user.id);
-      setAssignedEvents((data || []).map((d) => d.event_id));
+      setAssignedEvents(
+        (data || []).map((d: any) => ({
+          event_id: d.event_id,
+          event_title: d.events?.title || "Event",
+        }))
+      );
     };
     loadEvents();
   }, [user]);
+
+  // Load and subscribe to ticket stats
+  const loadStats = useCallback(async () => {
+    if (assignedEvents.length === 0) return;
+    const eventIds = assignedEvents.map((e) => e.event_id);
+    const { data } = await supabase
+      .from("tickets")
+      .select("event_id, status")
+      .in("event_id", eventIds);
+
+    if (!data) return;
+    const statsMap = new Map<string, { total: number; checked_in: number }>();
+    eventIds.forEach((id) => statsMap.set(id, { total: 0, checked_in: 0 }));
+    data.forEach((t: any) => {
+      const s = statsMap.get(t.event_id);
+      if (s) {
+        s.total++;
+        if (t.status === "checked_in") s.checked_in++;
+      }
+    });
+    setEventStats(
+      Array.from(statsMap.entries()).map(([event_id, s]) => ({
+        event_id,
+        ...s,
+      }))
+    );
+  }, [assignedEvents]);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  // Realtime subscription for ticket changes
+  useEffect(() => {
+    if (assignedEvents.length === 0) return;
+    const channel = supabase
+      .channel("gk-ticket-stats")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "tickets" },
+        () => { loadStats(); }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [assignedEvents, loadStats]);
 
   const startScanning = async () => {
     setResult(null);
@@ -82,21 +182,25 @@ const GatekeeperPage = () => {
       .single();
 
     if (error || !ticket) {
+      playFeedback("error");
       setResult({ status: "not_found", message: "Tiket tidak ditemukan. QR code tidak valid." });
       return;
     }
 
-    // Check if gatekeeper is assigned to this event
-    if (!assignedEvents.includes(ticket.event_id)) {
+    const eventIds = assignedEvents.map((e) => e.event_id);
+    if (!eventIds.includes(ticket.event_id)) {
+      playFeedback("error");
       setResult({ status: "error", message: "Anda tidak ditugaskan untuk event ini." });
       return;
     }
 
     if (ticket.status === "checked_in") {
+      playFeedback("warning");
       setResult({ status: "already", message: `Tiket sudah di-check-in pada ${ticket.checked_in_at ? formatDateShort(ticket.checked_in_at) : "sebelumnya"}.`, ticket });
       return;
     }
     if (ticket.status === "cancelled" || ticket.status === "expired") {
+      playFeedback("error");
       setResult({ status: "error", message: `Tiket berstatus ${ticket.status}. Tidak bisa check-in.`, ticket });
       return;
     }
@@ -107,9 +211,11 @@ const GatekeeperPage = () => {
       .eq("id", ticket.id);
 
     if (updateError) {
+      playFeedback("error");
       setResult({ status: "error", message: "Gagal melakukan check-in: " + updateError.message });
       return;
     }
+    playFeedback("success");
     setResult({ status: "success", message: "Check-in berhasil!", ticket: { ...ticket, status: "checked_in" } });
   };
 
@@ -154,7 +260,7 @@ const GatekeeperPage = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-1">QR Code Scanner</h1>
           <p className="text-sm text-muted-foreground mb-6">
@@ -166,6 +272,51 @@ const GatekeeperPage = () => {
             )}
           </p>
         </motion.div>
+
+        {/* Realtime Stats */}
+        {eventStats.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.05 }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6"
+          >
+            {eventStats.map((stat) => {
+              const event = assignedEvents.find((e) => e.event_id === stat.event_id);
+              const pct = stat.total > 0 ? Math.round((stat.checked_in / stat.total) * 100) : 0;
+              return (
+                <div
+                  key={stat.event_id}
+                  className="relative overflow-hidden bg-card rounded-2xl border border-border p-4"
+                  style={{ boxShadow: "var(--shadow-card)" }}
+                >
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
+                  <div className="flex items-center gap-2 mb-3">
+                    <BarChart3 className="w-4 h-4 text-primary" />
+                    <span className="text-xs font-semibold text-foreground truncate">{event?.event_title}</span>
+                  </div>
+                  <div className="flex items-end justify-between mb-2">
+                    <div>
+                      <span className="text-2xl font-bold text-foreground">{stat.checked_in}</span>
+                      <span className="text-sm text-muted-foreground">/{stat.total}</span>
+                    </div>
+                    <span className={`text-sm font-bold ${pct >= 75 ? "text-available" : pct >= 50 ? "text-accent" : "text-primary"}`}>
+                      {pct}%
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.6, ease: "easeOut" }}
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Scanner */}
