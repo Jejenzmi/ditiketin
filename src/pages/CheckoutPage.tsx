@@ -43,14 +43,14 @@ const CheckoutPage = () => {
   const [feePercent, setFeePercent] = useState(3);
 
   // Fetch per-event fee
-  useState(() => {
+  useEffect(() => {
     if (!state?.eventId) return;
     supabase.from("events").select("platform_fee_percent, fee_status").eq("id", state.eventId).single().then(({ data }) => {
       if (data && (data as any).fee_status === "approved") {
         setFeePercent((data as any).platform_fee_percent ?? 3);
       }
     });
-  });
+  }, [state?.eventId]);
 
   if (!state || !state.items?.length) {
     return (
