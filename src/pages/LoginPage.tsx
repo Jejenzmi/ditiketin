@@ -19,13 +19,25 @@ const LoginPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
       toast.error(error.message);
     } else {
       toast.success("Berhasil masuk!");
-      navigate("/");
+      // Check role to determine redirect
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .limit(1)
+        .single();
+      const role = roleData?.role || "user";
+      if (role === "user") {
+        navigate("/");
+      } else {
+        navigate("/dashboard");
+      }
     }
   };
 
