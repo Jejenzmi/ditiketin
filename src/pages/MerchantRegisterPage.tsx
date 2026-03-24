@@ -9,6 +9,7 @@ import { Loader2, Mail, Lock, ArrowRight, ArrowLeft, Building2, User, Phone, Fil
 import { motion } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
 import { useProvinces, useRegencies, useDistricts, useVillages } from "@/hooks/useRegions";
+import DocumentUpload from "@/components/merchant/DocumentUpload";
 import logoImg from "@/assets/logo-ditiketin.png";
 
 const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled, required }: {
