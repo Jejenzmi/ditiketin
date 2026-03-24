@@ -42,6 +42,7 @@ const CreateEvent = () => {
     min_price: 0,
     max_price: 0,
     status: "draft" as any,
+    platform_fee_percent: 3,
   });
 
   const updateField = (field: string, value: any) => {
