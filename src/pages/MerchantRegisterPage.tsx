@@ -224,9 +224,9 @@ const MerchantRegisterPage = () => {
                       Lanjutkan <ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
-                  <div className="mt-4 pt-4 border-t border-border text-center text-sm">
-                    <span className="text-muted-foreground">Sudah terdaftar? </span>
-                    <Link to="/merchant/login" className="text-accent font-semibold hover:underline">Login Merchant</Link>
+                  <div className="mt-4 pt-4 border-t border-border text-center text-sm space-y-1">
+                    <div><span className="text-muted-foreground">Sudah terdaftar? </span><Link to="/merchant/login" className="text-accent font-semibold hover:underline">Login Merchant</Link></div>
+                    <div><Link to="/merchant/status" className="text-muted-foreground hover:text-primary transition-colors text-xs">Cek status pendaftaran →</Link></div>
                   </div>
                 </div>
               )}
