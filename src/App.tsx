@@ -82,6 +82,8 @@ const AnimatedRoutes = () => {
           <Route path="/merchant/login" element={<MerchantLoginPage />} />
           <Route path="/merchant/register" element={<MerchantRegisterPage />} />
           <Route path="/merchant/status" element={<MerchantStatusPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccess /></ProtectedRoute>} />
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={["merchant", "superadmin"]}>
