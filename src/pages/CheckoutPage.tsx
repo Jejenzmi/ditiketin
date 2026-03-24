@@ -74,7 +74,7 @@ const CheckoutPage = () => {
 
   const handleSubmit = async () => {
     if (!user) { toast.error("Silakan login terlebih dahulu"); navigate("/login"); return; }
-    if (!form.buyer_name || !form.buyer_email) { toast.error("Mohon lengkapi data pembeli"); return; }
+    if (!form.buyer_name || !form.buyer_email || !form.buyer_phone) { toast.error("Mohon lengkapi data pembeli (termasuk No. WhatsApp)"); return; }
 
     setLoading(true);
     const orderNumber = generateOrderNumber();
