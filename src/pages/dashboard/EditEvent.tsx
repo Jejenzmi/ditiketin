@@ -32,6 +32,7 @@ const EditEvent = () => {
     description: "", short_description: "", venue_name: "", venue_address: "",
     city: "", country: "Indonesia", event_date: "", event_end_date: "",
     image_url: "", min_price: 0, max_price: 0, status: "draft",
+    platform_fee_percent: 3, fee_status: "approved",
   });
 
   useEffect(() => {
