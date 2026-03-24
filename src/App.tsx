@@ -40,6 +40,7 @@ const AdminManageRoles = lazy(() => import("./pages/dashboard/AdminManageRoles")
 const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperManagement"));
 const OrdersList = lazy(() => import("./pages/dashboard/OrdersList"));
 const FeeApproval = lazy(() => import("./pages/dashboard/FeeApproval"));
+const MerchantApproval = lazy(() => import("./pages/dashboard/MerchantApproval"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
