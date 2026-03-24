@@ -74,7 +74,7 @@ const CheckoutPage = () => {
 
   const handleSubmit = async () => {
     if (!user) { toast.error("Silakan login terlebih dahulu"); navigate("/login"); return; }
-    if (!form.buyer_name || !form.buyer_email) { toast.error("Mohon lengkapi data pembeli"); return; }
+    if (!form.buyer_name || !form.buyer_email || !form.buyer_phone) { toast.error("Mohon lengkapi data pembeli (termasuk No. WhatsApp)"); return; }
 
     setLoading(true);
     const orderNumber = generateOrderNumber();
@@ -127,18 +127,34 @@ const CheckoutPage = () => {
       }
     }
 
-    try {
-      await supabase.functions.invoke("send-purchase-email", {
-        body: {
-          orderNumber,
-          buyerName: form.buyer_name,
-          buyerEmail: form.buyer_email,
-          eventTitle: state.eventTitle,
-          items: state.items,
-          totalAmount: grandTotal,
-        },
-      });
-    } catch (err) { console.error("Failed to send purchase email:", err); }
+    // Send WhatsApp notification via Fonnte
+    if (form.buyer_phone) {
+      try {
+        const ticketDetails = state.items
+          .map((item) => `• ${item.categoryName} x${item.quantity}`)
+          .join("\n");
+
+        const message =
+          `🎫 *Konfirmasi Pembelian Tiket*\n\n` +
+          `Halo *${form.buyer_name}*,\n` +
+          `Terima kasih telah membeli tiket di *Ditiketin*!\n\n` +
+          `📌 *Event:* ${state.eventTitle}\n` +
+          `🔢 *No. Pesanan:* ${orderNumber}\n\n` +
+          `🎟️ *Detail Tiket:*\n${ticketDetails}\n\n` +
+          `💰 *Total:* Rp ${grandTotal.toLocaleString("id-ID")}\n\n` +
+          `Tunjukkan QR code tiket saat memasuki venue.\n` +
+          `Terima kasih! 🙏`;
+
+        await supabase.functions.invoke("send-whatsapp", {
+          body: {
+            phone: form.buyer_phone,
+            message,
+          },
+        });
+      } catch (err) {
+        console.error("Failed to send WhatsApp notification:", err);
+      }
+    }
 
     setLoading(false);
     navigate("/checkout/success", {
@@ -215,7 +231,7 @@ const CheckoutPage = () => {
                   <div>
                     <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
                       <Phone className="w-4 h-4 text-accent" />
-                      No. Telepon <span className="text-muted-foreground text-xs">(opsional)</span>
+                      No. WhatsApp <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       value={form.buyer_phone}
@@ -226,7 +242,7 @@ const CheckoutPage = () => {
                   </div>
                   <Button
                     onClick={() => {
-                      if (!form.buyer_name || !form.buyer_email) { toast.error("Lengkapi data pembeli"); return; }
+                      if (!form.buyer_name || !form.buyer_email || !form.buyer_phone) { toast.error("Lengkapi semua data pembeli"); return; }
                       setStep("confirm");
                     }}
                     className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-semibold text-sm mt-2 shadow-md shadow-primary/20"
