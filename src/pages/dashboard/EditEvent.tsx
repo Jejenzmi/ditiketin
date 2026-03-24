@@ -49,6 +49,8 @@ const EditEvent = () => {
         event_date: toLocalDatetime(data.event_date), event_end_date: toLocalDatetime(data.event_end_date),
         image_url: data.image_url || "", min_price: data.min_price || 0, max_price: data.max_price || 0,
         status: data.status,
+        platform_fee_percent: (data as any).platform_fee_percent ?? 3,
+        fee_status: (data as any).fee_status ?? "approved",
       });
     });
   }, [id, navigate]);
