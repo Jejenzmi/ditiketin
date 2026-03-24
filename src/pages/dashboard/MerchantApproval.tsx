@@ -211,6 +211,28 @@ const MerchantApproval = () => {
           ))}
         </div>
       )}
+      {/* Document preview dialog */}
+      <Dialog open={!!previewUrl} onOpenChange={(open) => { if (!open) setPreviewUrl(null); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] p-0 overflow-hidden">
+          <DialogTitle className="px-5 pt-4 pb-2 text-sm font-semibold flex items-center justify-between">
+            {previewLabel}
+            {previewUrl && (
+              <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline inline-flex items-center gap-1 font-normal">
+                Buka tab baru <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </DialogTitle>
+          <div className="px-5 pb-5 overflow-auto max-h-[70vh]">
+            {previewUrl && (
+              previewUrl.match(/\.pdf/i) ? (
+                <iframe src={previewUrl} className="w-full h-[60vh] rounded-lg border border-border" />
+              ) : (
+                <img src={previewUrl} alt={previewLabel} className="w-full rounded-lg object-contain max-h-[60vh]" />
+              )
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
