@@ -188,7 +188,7 @@ const RegisterPage = () => {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Email</Label>
+                      <Label className="text-sm font-medium text-foreground">Email <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@contoh.com" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
