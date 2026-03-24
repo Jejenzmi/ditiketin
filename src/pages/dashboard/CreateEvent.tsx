@@ -42,6 +42,7 @@ const CreateEvent = () => {
     min_price: 0,
     max_price: 0,
     status: "draft" as any,
+    platform_fee_percent: 3,
   });
 
   const updateField = (field: string, value: any) => {
@@ -63,6 +64,7 @@ const CreateEvent = () => {
     setLoading(true);
     const slug = generateSlug(form.title);
 
+    const feeChanged = form.platform_fee_percent !== 3;
     const { error } = await supabase.from("events").insert({
       ...form,
       slug,
@@ -70,6 +72,8 @@ const CreateEvent = () => {
       organizer_name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Organizer",
       min_price: form.min_price as any,
       max_price: form.max_price as any,
+      platform_fee_percent: form.platform_fee_percent,
+      fee_status: feeChanged ? "pending_approval" : "approved",
     } as any);
 
     setLoading(false);
@@ -212,6 +216,13 @@ const CreateEvent = () => {
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
               </select>
+            </div>
+            <div>
+              <Label className="text-sm text-foreground font-medium">Fee Platform (%)</Label>
+              <Input type="number" step="0.01" min="0" max="100" value={form.platform_fee_percent} onChange={(e) => updateField("platform_fee_percent", Number(e.target.value))} className="mt-1.5 h-11 rounded-xl" />
+              {form.platform_fee_percent !== 3 && (
+                <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>
+              )}
             </div>
           </div>
         </div>

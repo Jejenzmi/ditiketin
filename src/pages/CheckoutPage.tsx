@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,17 @@ const CheckoutPage = () => {
   });
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<"form" | "confirm">("form");
+  const [feePercent, setFeePercent] = useState(3);
+
+  // Fetch per-event fee
+  useEffect(() => {
+    if (!state?.eventId) return;
+    supabase.from("events").select("platform_fee_percent, fee_status").eq("id", state.eventId).single().then(({ data }) => {
+      if (data && (data as any).fee_status === "approved") {
+        setFeePercent((data as any).platform_fee_percent ?? 3);
+      }
+    });
+  }, [state?.eventId]);
 
   if (!state || !state.items?.length) {
     return (
@@ -57,7 +68,7 @@ const CheckoutPage = () => {
     );
   }
 
-  const platformFee = Math.round(state.totalAmount * 0.03);
+  const platformFee = Math.round(state.totalAmount * (feePercent / 100));
   const grandTotal = state.totalAmount + platformFee;
 
   const generateOrderNumber = () => {
@@ -291,7 +302,7 @@ const CheckoutPage = () => {
                     </div>
                   ))}
                   <div className="flex justify-between text-sm pt-1">
-                    <span className="text-muted-foreground">Biaya layanan (3%)</span>
+                    <span className="text-muted-foreground">Biaya layanan ({feePercent}%)</span>
                     <span className="text-foreground">{formatPrice(platformFee)}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold pt-3 border-t border-border">

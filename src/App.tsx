@@ -25,6 +25,7 @@ const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const CheckoutSuccess = lazy(() => import("./pages/CheckoutSuccess"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GatekeeperPage = lazy(() => import("./pages/GatekeeperPage"));
+const OrderStatusPage = lazy(() => import("./pages/OrderStatusPage"));
 const DashboardLayout = lazy(() => import("./pages/dashboard/DashboardLayout"));
 const DashboardHome = lazy(() => import("./pages/dashboard/DashboardHome"));
 const EventsList = lazy(() => import("./pages/dashboard/EventsList"));
@@ -36,6 +37,7 @@ const AttendeeList = lazy(() => import("./pages/dashboard/AttendeeList"));
 const AdminManageRoles = lazy(() => import("./pages/dashboard/AdminManageRoles"));
 const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperManagement"));
 const OrdersList = lazy(() => import("./pages/dashboard/OrdersList"));
+const FeeApproval = lazy(() => import("./pages/dashboard/FeeApproval"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -69,6 +71,7 @@ const AnimatedRoutes = () => {
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/gatekeeper" element={<ProtectedRoute><GatekeeperPage /></ProtectedRoute>} />
+          <Route path="/order/status" element={<OrderStatusPage />} />
           <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccess /></ProtectedRoute>} />
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={["merchant", "superadmin"]}>
@@ -87,6 +90,11 @@ const AnimatedRoutes = () => {
             <Route path="admin/roles" element={
               <ProtectedRoute allowedRoles={["superadmin"]}>
                 <AdminManageRoles />
+              </ProtectedRoute>
+            } />
+            <Route path="admin/fee-approval" element={
+              <ProtectedRoute allowedRoles={["superadmin"]}>
+                <FeeApproval />
               </ProtectedRoute>
             } />
           </Route>

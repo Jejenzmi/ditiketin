@@ -32,6 +32,7 @@ const EditEvent = () => {
     description: "", short_description: "", venue_name: "", venue_address: "",
     city: "", country: "Indonesia", event_date: "", event_end_date: "",
     image_url: "", min_price: 0, max_price: 0, status: "draft",
+    platform_fee_percent: 3, fee_status: "approved",
   });
 
   useEffect(() => {
@@ -48,6 +49,8 @@ const EditEvent = () => {
         event_date: toLocalDatetime(data.event_date), event_end_date: toLocalDatetime(data.event_end_date),
         image_url: data.image_url || "", min_price: data.min_price || 0, max_price: data.max_price || 0,
         status: data.status,
+        platform_fee_percent: (data as any).platform_fee_percent ?? 3,
+        fee_status: (data as any).fee_status ?? "approved",
       });
     });
   }, [id, navigate]);
@@ -58,6 +61,7 @@ const EditEvent = () => {
     e.preventDefault();
     if (!user || !id) return;
     setLoading(true);
+    const feeChanged = form.platform_fee_percent !== 3;
     const { error } = await supabase.from("events").update({
       title: form.title, category: form.category as any, type: form.type as any,
       description: form.description || null, short_description: form.short_description || null,
@@ -65,6 +69,8 @@ const EditEvent = () => {
       city: form.city, country: form.country, event_date: form.event_date,
       event_end_date: form.event_end_date || null, image_url: form.image_url || null,
       min_price: form.min_price as any, max_price: form.max_price as any, status: form.status as any,
+      platform_fee_percent: form.platform_fee_percent,
+      fee_status: feeChanged ? "pending_approval" : form.fee_status,
     } as any).eq("id", id);
     setLoading(false);
     if (error) toast.error("Gagal menyimpan: " + error.message);
@@ -161,6 +167,19 @@ const EditEvent = () => {
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
               </select>
+            </div>
+            <div>
+              <Label className="text-sm text-foreground font-medium">Fee Platform (%)</Label>
+              <Input type="number" step="0.01" min="0" max="100" value={form.platform_fee_percent} onChange={(e) => updateField("platform_fee_percent", Number(e.target.value))} className="mt-1.5 h-11 rounded-xl" />
+              {form.fee_status === "pending_approval" && (
+                <p className="text-xs text-primary mt-1">⏳ Menunggu persetujuan superadmin</p>
+              )}
+              {form.fee_status === "rejected" && (
+                <p className="text-xs text-destructive mt-1">❌ Fee ditolak, gunakan default 3%</p>
+              )}
+              {form.platform_fee_percent !== 3 && form.fee_status !== "pending_approval" && (
+                <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>
+              )}
             </div>
           </div>
         </div>
