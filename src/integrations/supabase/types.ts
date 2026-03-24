@@ -23,6 +23,7 @@ export type Database = {
           description: string | null
           event_date: string
           event_end_date: string | null
+          fee_status: string
           id: string
           image_url: string | null
           is_featured: boolean
@@ -32,6 +33,7 @@ export type Database = {
           min_price: number | null
           organizer_id: string | null
           organizer_name: string
+          platform_fee_percent: number
           short_description: string | null
           slug: string
           status: Database["public"]["Enums"]["event_status"]
@@ -49,6 +51,7 @@ export type Database = {
           description?: string | null
           event_date: string
           event_end_date?: string | null
+          fee_status?: string
           id?: string
           image_url?: string | null
           is_featured?: boolean
@@ -58,6 +61,7 @@ export type Database = {
           min_price?: number | null
           organizer_id?: string | null
           organizer_name: string
+          platform_fee_percent?: number
           short_description?: string | null
           slug: string
           status?: Database["public"]["Enums"]["event_status"]
@@ -75,6 +79,7 @@ export type Database = {
           description?: string | null
           event_date?: string
           event_end_date?: string | null
+          fee_status?: string
           id?: string
           image_url?: string | null
           is_featured?: boolean
@@ -84,6 +89,7 @@ export type Database = {
           min_price?: number | null
           organizer_id?: string | null
           organizer_name?: string
+          platform_fee_percent?: number
           short_description?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["event_status"]
