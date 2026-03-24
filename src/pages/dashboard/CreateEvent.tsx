@@ -64,6 +64,7 @@ const CreateEvent = () => {
     setLoading(true);
     const slug = generateSlug(form.title);
 
+    const feeChanged = form.platform_fee_percent !== 3;
     const { error } = await supabase.from("events").insert({
       ...form,
       slug,
@@ -71,6 +72,8 @@ const CreateEvent = () => {
       organizer_name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Organizer",
       min_price: form.min_price as any,
       max_price: form.max_price as any,
+      platform_fee_percent: form.platform_fee_percent,
+      fee_status: feeChanged ? "pending_approval" : "approved",
     } as any);
 
     setLoading(false);
