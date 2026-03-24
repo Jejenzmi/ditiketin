@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, ArrowRight, Ticket } from "lucide-react";
+import { Loader2, Mail, Lock, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
+import logoImg from "@/assets/logo-ditiketin.png";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -31,7 +32,6 @@ const LoginPage = () => {
   return (
     <PageTransition>
       <div className="min-h-screen bg-secondary flex flex-col">
-        {/* Decorative top gradient */}
         <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ backgroundImage: "radial-gradient(circle at 30% 20%, hsl(var(--primary) / 0.4), transparent 50%), radial-gradient(circle at 70% 80%, hsl(var(--accent) / 0.3), transparent 50%)" }} />
 
         <div className="flex-1 flex items-center justify-center px-4 py-10 relative">
@@ -44,10 +44,7 @@ const LoginPage = () => {
             {/* Logo */}
             <div className="text-center mb-8">
               <Link to="/" className="inline-flex items-center gap-2 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/30">
-                  <Ticket className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold text-white font-display">Ditiketin</span>
+                <img src={logoImg} alt="Ditiketin" className="h-8" />
               </Link>
               <h1 className="text-2xl font-bold text-white font-display">Selamat Datang</h1>
               <p className="text-white/50 text-sm mt-1">Masuk ke akun kamu</p>
@@ -61,15 +58,7 @@ const LoginPage = () => {
                   <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="email@contoh.com"
-                      required
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    />
+                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@contoh.com" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   </div>
                 </div>
 
@@ -80,32 +69,18 @@ const LoginPage = () => {
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Masukkan password"
-                      required
-                      className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    />
+                    <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan password" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20 active:scale-[0.98] transition-all"
-                  disabled={loading}
-                >
+                <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20 active:scale-[0.98] transition-all" disabled={loading}>
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Masuk <ArrowRight className="w-4 h-4" /></>}
                 </Button>
               </form>
 
               <div className="mt-5 pt-5 border-t border-border text-center text-sm">
                 <span className="text-muted-foreground">Belum punya akun? </span>
-                <Link to="/register" className="text-primary font-semibold hover:underline">
-                  Daftar sekarang
-                </Link>
+                <Link to="/register" className="text-primary font-semibold hover:underline">Daftar sekarang</Link>
               </div>
             </div>
           </motion.div>
