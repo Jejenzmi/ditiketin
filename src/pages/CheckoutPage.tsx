@@ -231,7 +231,7 @@ const CheckoutPage = () => {
                   <div>
                     <Label className="text-sm text-foreground font-medium flex items-center gap-2 mb-2">
                       <Phone className="w-4 h-4 text-accent" />
-                      No. Telepon <span className="text-muted-foreground text-xs">(opsional)</span>
+                      No. WhatsApp <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       value={form.buyer_phone}
