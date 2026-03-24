@@ -62,7 +62,7 @@ const ProfilePage = () => {
     setTicketsLoading(true);
     supabase
       .from("orders")
-      .select("*, order_items(*, ticket_categories(name, price), tickets(id, qr_code, status, holder_name))")
+      .select("*, events(title, slug), order_items(*, ticket_categories(name, price), tickets(id, qr_code, status, holder_name))")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
