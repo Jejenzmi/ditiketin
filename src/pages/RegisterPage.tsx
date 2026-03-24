@@ -181,7 +181,7 @@ const RegisterPage = () => {
                   <p className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">Langkah 1 — Data Diri</p>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Nama Lengkap</Label>
+                      <Label className="text-sm font-medium text-foreground">Nama Lengkap <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nama lengkap sesuai KTP" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
