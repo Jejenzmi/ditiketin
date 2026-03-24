@@ -234,7 +234,7 @@ const RegisterPage = () => {
                     <SelectField label="Desa/Kelurahan" value={villageId} onChange={handleVillageChange} options={villages} loading={vilLoading} placeholder="Pilih Desa/Kelurahan" disabled={!districtId} required />
 
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Alamat Lengkap</Label>
+                      <Label className="text-sm font-medium text-foreground">Alamat Lengkap <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                         <textarea
