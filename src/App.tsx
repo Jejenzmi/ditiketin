@@ -79,6 +79,7 @@ const AnimatedRoutes = () => {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/gatekeeper" element={<ProtectedRoute><GatekeeperPage /></ProtectedRoute>} />
           <Route path="/order/status" element={<OrderStatusPage />} />
