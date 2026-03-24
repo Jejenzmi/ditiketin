@@ -127,18 +127,34 @@ const CheckoutPage = () => {
       }
     }
 
-    try {
-      await supabase.functions.invoke("send-purchase-email", {
-        body: {
-          orderNumber,
-          buyerName: form.buyer_name,
-          buyerEmail: form.buyer_email,
-          eventTitle: state.eventTitle,
-          items: state.items,
-          totalAmount: grandTotal,
-        },
-      });
-    } catch (err) { console.error("Failed to send purchase email:", err); }
+    // Send WhatsApp notification via Fonnte
+    if (form.buyer_phone) {
+      try {
+        const ticketDetails = state.items
+          .map((item) => `• ${item.categoryName} x${item.quantity}`)
+          .join("\n");
+
+        const message =
+          `🎫 *Konfirmasi Pembelian Tiket*\n\n` +
+          `Halo *${form.buyer_name}*,\n` +
+          `Terima kasih telah membeli tiket di *Ditiketin*!\n\n` +
+          `📌 *Event:* ${state.eventTitle}\n` +
+          `🔢 *No. Pesanan:* ${orderNumber}\n\n` +
+          `🎟️ *Detail Tiket:*\n${ticketDetails}\n\n` +
+          `💰 *Total:* Rp ${grandTotal.toLocaleString("id-ID")}\n\n` +
+          `Tunjukkan QR code tiket saat memasuki venue.\n` +
+          `Terima kasih! 🙏`;
+
+        await supabase.functions.invoke("send-whatsapp", {
+          body: {
+            phone: form.buyer_phone,
+            message,
+          },
+        });
+      } catch (err) {
+        console.error("Failed to send WhatsApp notification:", err);
+      }
+    }
 
     setLoading(false);
     navigate("/checkout/success", {
