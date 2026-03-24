@@ -10,6 +10,7 @@ import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileTex
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const MerchantApproval = () => {
   const { role } = useAuth();
