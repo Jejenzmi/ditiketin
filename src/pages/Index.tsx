@@ -7,7 +7,9 @@ import DestinationSection from "@/components/DestinationSection";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { useEvents, useFeaturedEvents, categoryLabels } from "@/lib/events";
-import { Sparkles, TrendingUp, Zap } from "lucide-react";
+import { useRecentlyViewed, useRecommendedEvents } from "@/hooks/useBehavior";
+import { useAuth } from "@/hooks/useAuth";
+import { Sparkles, TrendingUp, Zap, Clock, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
