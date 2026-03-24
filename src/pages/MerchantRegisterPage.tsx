@@ -378,7 +378,6 @@ const MerchantRegisterPage = () => {
                     <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-accent to-accent/90 shadow-md shadow-accent/20 active:scale-[0.98]" disabled={loading || !agreeTerms}>
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Daftar sebagai Merchant <ArrowRight className="w-4 h-4" /></>}
                     </Button>
-                    </Button>
                   </div>
                 </form>
               )}
