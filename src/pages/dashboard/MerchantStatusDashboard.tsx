@@ -245,8 +245,8 @@ const MerchantStatusDashboard = () => {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <DocumentUpload label="Upload KTP Baru (opsional)" accept=".jpg,.jpeg,.png,.pdf" maxSize={5} file={ktpFile} onFileChange={setKtpFile} />
-              <DocumentUpload label="Upload NPWP Baru (opsional)" accept=".jpg,.jpeg,.png,.pdf" maxSize={5} file={npwpFile} onFileChange={setNpwpFile} />
+              <DocumentUpload label="Upload KTP Baru (opsional)" accept=".jpg,.jpeg,.png,.pdf" value={ktpFile} onChange={setKtpFile} />
+              <DocumentUpload label="Upload NPWP Baru (opsional)" accept=".jpg,.jpeg,.png,.pdf" value={npwpFile} onChange={setNpwpFile} />
             </div>
             <div className="flex gap-2 pt-2">
               <Button variant="outline" onClick={() => setEditing(false)} className="rounded-xl">Batal</Button>
