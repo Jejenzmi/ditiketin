@@ -66,16 +66,34 @@ const Analytics = () => {
   }, [hourlyTrend]);
 
   const isLoading = eventsLoading || ordersLoading;
-  const totalRevenue = orders?.reduce((sum, o) => sum + (o.status === "paid" ? o.total_amount : 0), 0) || 0;
+  const paidOrders = orders?.filter((o) => o.status === "paid") || [];
+  const totalRevenue = paidOrders.reduce((sum, o) => sum + o.total_amount, 0);
+  const totalPlatformFee = paidOrders.reduce((sum, o) => sum + o.platform_fee, 0);
+  const totalMerchantRevenue = totalRevenue - totalPlatformFee;
   const totalOrders = orders?.length || 0;
-  const paidOrders = orders?.filter((o) => o.status === "paid").length || 0;
+  const paidOrdersCount = paidOrders.length;
   const totalCheckedIn = checkedInTickets?.length || 0;
 
   const revenueByEvent = events?.map((event) => {
-    const eventOrders = orders?.filter((o) => o.event_id === event.id && o.status === "paid") || [];
+    const eventOrders = paidOrders.filter((o) => o.event_id === event.id);
     const revenue = eventOrders.reduce((sum, o) => sum + o.total_amount, 0);
-    return { name: event.title.length > 20 ? event.title.slice(0, 20) + "..." : event.title, revenue };
+    const platformFee = eventOrders.reduce((sum, o) => sum + o.platform_fee, 0);
+    const merchantRevenue = revenue - platformFee;
+    const feePercent = (event as any).platform_fee_percent ?? 3;
+    return {
+      name: event.title.length > 20 ? event.title.slice(0, 20) + "..." : event.title,
+      fullName: event.title,
+      revenue,
+      platformFee,
+      merchantRevenue,
+      feePercent,
+    };
   }).filter((e) => e.revenue > 0) || [];
+
+  const revenueSplitPie = [
+    { name: "Merchant", value: totalMerchantRevenue },
+    { name: "Platform Fee", value: totalPlatformFee },
+  ].filter((d) => d.value > 0);
 
   const categoryCount: Record<string, number> = {};
   events?.forEach((e) => { categoryCount[e.category] = (categoryCount[e.category] || 0) + 1; });
