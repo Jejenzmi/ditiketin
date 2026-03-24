@@ -12,7 +12,7 @@ const MobileBottomNav = () => {
   const navItems = [
     { path: "/", icon: Home, label: "Beranda" },
     { path: "/search", icon: Search, label: "Cari" },
-    ...(user ? [{ path: "/dashboard/scanner", icon: ScanLine, label: "Scan" }] : []),
+    ...(user ? [{ path: "/wishlist", icon: Heart, label: "Wishlist" }] : []),
     { path: user ? "/profile" : "/login", icon: user ? User : User, label: user ? "Akun" : "Masuk" },
   ];
 
