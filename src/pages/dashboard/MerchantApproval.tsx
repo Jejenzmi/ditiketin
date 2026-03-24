@@ -199,7 +199,7 @@ const MerchantApproval = () => {
                       </div>
                     ) : (
                       <div className="flex gap-2">
-                        <Button size="sm" onClick={() => handleApprove(app)} disabled={processingId === app.id} className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5">
+                        <Button size="sm" onClick={() => setApproveTarget(app)} disabled={processingId === app.id} className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5">
                           {processingId === app.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />} Approve
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => setRejectingId(app.id)} className="rounded-xl hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive gap-1.5">
