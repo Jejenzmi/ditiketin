@@ -195,7 +195,7 @@ const RegisterPage = () => {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Nomor HP</Label>
+                      <Label className="text-sm font-medium text-foreground">Nomor HP <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
