@@ -29,7 +29,10 @@ const DashboardLayout = () => {
     { label: "Gate Keeper", path: "/dashboard/gate-keepers", icon: Users },
     { label: "Scanner", path: "/dashboard/scanner", icon: ScanLine },
     { label: "Analytics", path: "/dashboard/analytics", icon: BarChart3 },
-    ...(isSuperadmin ? [{ label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck }] : []),
+    ...(isSuperadmin ? [
+      { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
+      { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
+    ] : []),
   ];
 
   const initials = (user.user_metadata?.full_name || user.email || "U").slice(0, 2).toUpperCase();
