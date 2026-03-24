@@ -64,10 +64,9 @@ const MerchantRegisterPage = () => {
   const [villageName, setVillageName] = useState("");
   const [companyAddress, setCompanyAddress] = useState("");
 
-  // Step 2b: Document uploads (stored temporarily, uploaded after signup)
-  const [ktpFileUrl, setKtpFileUrl] = useState("");
-  const [npwpFileUrl, setNpwpFileUrl] = useState("");
-  const [tempUserId, setTempUserId] = useState("");
+  // Step 2b: Document uploads
+  const [ktpFile, setKtpFile] = useState<File | null>(null);
+  const [npwpFile, setNpwpFile] = useState<File | null>(null);
 
   // Step 3: Password
   const [password, setPassword] = useState("");
