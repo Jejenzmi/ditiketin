@@ -105,6 +105,9 @@ const LoginPage = () => {
                 <span className="text-muted-foreground">Belum punya akun? </span>
                 <Link to="/register" className="text-primary font-semibold hover:underline">Daftar sekarang</Link>
               </div>
+              <div className="mt-3 text-center text-xs">
+                <Link to="/merchant/login" className="text-muted-foreground hover:text-accent transition-colors">Login sebagai Merchant →</Link>
+              </div>
             </div>
           </motion.div>
         </div>
