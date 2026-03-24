@@ -11,12 +11,12 @@ import PageTransition from "@/components/PageTransition";
 import { useProvinces, useRegencies, useDistricts, useVillages } from "@/hooks/useRegions";
 import logoImg from "@/assets/logo-ditiketin.png";
 
-const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled }: {
+const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled, required }: {
   label: string; value: string; onChange: (v: string) => void;
-  options: { id: string; name: string }[]; loading?: boolean; placeholder: string; disabled?: boolean;
+  options: { id: string; name: string }[]; loading?: boolean; placeholder: string; disabled?: boolean; required?: boolean;
 }) => (
   <div className="space-y-1.5">
-    <Label className="text-sm font-medium text-foreground">{label}</Label>
+    <Label className="text-sm font-medium text-foreground">{label}{required && <span className="text-destructive ml-0.5">*</span>}</Label>
     <div className="relative">
       <select
         value={value}
@@ -181,21 +181,21 @@ const RegisterPage = () => {
                   <p className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">Langkah 1 — Data Diri</p>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Nama Lengkap</Label>
+                      <Label className="text-sm font-medium text-foreground">Nama Lengkap <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nama lengkap sesuai KTP" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Email</Label>
+                      <Label className="text-sm font-medium text-foreground">Email <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@contoh.com" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Nomor HP</Label>
+                      <Label className="text-sm font-medium text-foreground">Nomor HP <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
@@ -204,7 +204,7 @@ const RegisterPage = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <Label className="text-sm font-medium text-foreground">Tanggal Lahir</Label>
+                        <Label className="text-sm font-medium text-foreground">Tanggal Lahir <span className="text-destructive">*</span></Label>
                         <div className="relative">
                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                           <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
@@ -228,13 +228,13 @@ const RegisterPage = () => {
                     </div>
 
                     {/* Cascading region dropdowns */}
-                    <SelectField label="Provinsi" value={provinceId} onChange={handleProvinceChange} options={provinces} loading={provLoading} placeholder="Pilih Provinsi" />
-                    <SelectField label="Kabupaten/Kota" value={regencyId} onChange={handleRegencyChange} options={regencies} loading={regLoading} placeholder="Pilih Kabupaten/Kota" disabled={!provinceId} />
-                    <SelectField label="Kecamatan" value={districtId} onChange={handleDistrictChange} options={districts} loading={disLoading} placeholder="Pilih Kecamatan" disabled={!regencyId} />
-                    <SelectField label="Desa/Kelurahan" value={villageId} onChange={handleVillageChange} options={villages} loading={vilLoading} placeholder="Pilih Desa/Kelurahan" disabled={!districtId} />
+                    <SelectField label="Provinsi" value={provinceId} onChange={handleProvinceChange} options={provinces} loading={provLoading} placeholder="Pilih Provinsi" required />
+                    <SelectField label="Kabupaten/Kota" value={regencyId} onChange={handleRegencyChange} options={regencies} loading={regLoading} placeholder="Pilih Kabupaten/Kota" disabled={!provinceId} required />
+                    <SelectField label="Kecamatan" value={districtId} onChange={handleDistrictChange} options={districts} loading={disLoading} placeholder="Pilih Kecamatan" disabled={!regencyId} required />
+                    <SelectField label="Desa/Kelurahan" value={villageId} onChange={handleVillageChange} options={villages} loading={vilLoading} placeholder="Pilih Desa/Kelurahan" disabled={!districtId} required />
 
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Alamat Lengkap</Label>
+                      <Label className="text-sm font-medium text-foreground">Alamat Lengkap <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                         <textarea
@@ -272,14 +272,14 @@ const RegisterPage = () => {
                   </div>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Password</Label>
+                      <Label className="text-sm font-medium text-foreground">Password <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Konfirmasi Password</Label>
+                      <Label className="text-sm font-medium text-foreground">Konfirmasi Password <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang password" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
