@@ -68,7 +68,7 @@ const CheckoutPage = () => {
     );
   }
 
-  const platformFee = Math.round(state.totalAmount * 0.03);
+  const platformFee = Math.round(state.totalAmount * (feePercent / 100));
   const grandTotal = state.totalAmount + platformFee;
 
   const generateOrderNumber = () => {
