@@ -29,30 +29,45 @@ const FeeApproval = () => {
     enabled: role === "superadmin",
   });
 
-  const handleApprove = async (eventId: string) => {
-    setProcessingId(eventId);
+  const sendFeeNotification = async (organizerId: string, eventTitle: string, feePercent: number, action: "approved" | "rejected") => {
+    try {
+      const { data: profile } = await supabase.from("profiles").select("phone, full_name").eq("user_id", organizerId).single();
+      if (!profile?.phone) return;
+      const message = action === "approved"
+        ? `✅ *Fee Platform Disetujui*\n\nHalo ${profile.full_name || "Merchant"},\n\nFee platform sebesar *${feePercent}%* untuk event *${eventTitle}* telah *disetujui* oleh admin.\n\nTerima kasih! 🎉`
+        : `❌ *Fee Platform Ditolak*\n\nHalo ${profile.full_name || "Merchant"},\n\nPermintaan fee platform sebesar *${feePercent}%* untuk event *${eventTitle}* telah *ditolak*.\n\nFee dikembalikan ke default *3%*.\n\nSilakan hubungi admin untuk info lebih lanjut.`;
+      await supabase.functions.invoke("send-whatsapp", { body: { phone: profile.phone, message } });
+    } catch (err) {
+      console.error("Failed to send WA notification:", err);
+    }
+  };
+
+  const handleApprove = async (event: any) => {
+    setProcessingId(event.id);
     const { error } = await supabase
       .from("events")
       .update({ fee_status: "approved" } as any)
-      .eq("id", eventId);
+      .eq("id", event.id);
     setProcessingId(null);
     if (error) toast.error("Gagal approve: " + error.message);
     else {
       toast.success("Fee berhasil di-approve!");
+      sendFeeNotification(event.organizer_id, event.title, event.platform_fee_percent, "approved");
       queryClient.invalidateQueries({ queryKey: ["fee-approval-events"] });
     }
   };
 
-  const handleReject = async (eventId: string) => {
-    setProcessingId(eventId);
+  const handleReject = async (event: any) => {
+    setProcessingId(event.id);
     const { error } = await supabase
       .from("events")
       .update({ fee_status: "rejected", platform_fee_percent: 3.00 } as any)
-      .eq("id", eventId);
+      .eq("id", event.id);
     setProcessingId(null);
     if (error) toast.error("Gagal reject: " + error.message);
     else {
       toast.success("Fee ditolak, dikembalikan ke default 3%");
+      sendFeeNotification(event.organizer_id, event.title, event.platform_fee_percent, "rejected");
       queryClient.invalidateQueries({ queryKey: ["fee-approval-events"] });
     }
   };
