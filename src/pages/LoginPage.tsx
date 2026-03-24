@@ -33,7 +33,18 @@ const LoginPage = () => {
         .limit(1)
         .single();
       const role = roleData?.role || "user";
-      if (role === "user") {
+
+      // Check if user is a gatekeeper
+      const { data: gkData } = await supabase
+        .from("gate_keepers")
+        .select("id")
+        .eq("user_id", data.user.id)
+        .limit(1);
+      const isGatekeeper = gkData && gkData.length > 0;
+
+      if (isGatekeeper && role === "user") {
+        navigate("/gatekeeper");
+      } else if (role === "user") {
         navigate("/");
       } else {
         navigate("/dashboard");
