@@ -172,7 +172,7 @@ export function useRecommendedEvents(limit = 8) {
       const topCategories = Object.entries(catCount)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3)
-        .map(([cat]) => cat);
+        .map(([cat]) => cat) as Array<"musik" | "olahraga" | "seminar" | "festival" | "teater" | "konferensi" | "lainnya">;
 
       // Get recommended events matching preferred categories, excluding already viewed
       const { data: recommended } = await supabase
