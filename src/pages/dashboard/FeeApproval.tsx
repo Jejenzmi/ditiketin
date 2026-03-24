@@ -127,7 +127,7 @@ const FeeApproval = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleReject(event.id)}
+                  onClick={() => handleReject(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive gap-1.5"
                 >
