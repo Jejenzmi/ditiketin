@@ -121,8 +121,10 @@ const CheckoutPage = () => {
       }
 
       try {
-        await (supabase as any).rpc("increment_sold", { cat_id: item.categoryId, qty: item.quantity });
-      } catch { /* skip */ }
+        await supabase.rpc("increment_sold", { cat_id: item.categoryId, qty: item.quantity } as any);
+      } catch (err) {
+        console.error("Failed to increment sold count:", err);
+      }
     }
 
     try {
