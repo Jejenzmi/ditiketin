@@ -20,7 +20,7 @@ const FeeApproval = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("events")
-        .select("id, title, slug, organizer_name, platform_fee_percent, fee_status, event_date, created_at")
+        .select("id, title, slug, organizer_id, organizer_name, platform_fee_percent, fee_status, event_date, created_at")
         .eq("fee_status", "pending_approval" as any)
         .order("created_at", { ascending: false });
       if (error) throw error;
