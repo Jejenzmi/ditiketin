@@ -242,7 +242,7 @@ const CheckoutPage = () => {
                   </div>
                   <Button
                     onClick={() => {
-                      if (!form.buyer_name || !form.buyer_email) { toast.error("Lengkapi data pembeli"); return; }
+                      if (!form.buyer_name || !form.buyer_email || !form.buyer_phone) { toast.error("Lengkapi semua data pembeli"); return; }
                       setStep("confirm");
                     }}
                     className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-semibold text-sm mt-2 shadow-md shadow-primary/20"
