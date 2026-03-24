@@ -228,10 +228,10 @@ const RegisterPage = () => {
                     </div>
 
                     {/* Cascading region dropdowns */}
-                    <SelectField label="Provinsi" value={provinceId} onChange={handleProvinceChange} options={provinces} loading={provLoading} placeholder="Pilih Provinsi" />
-                    <SelectField label="Kabupaten/Kota" value={regencyId} onChange={handleRegencyChange} options={regencies} loading={regLoading} placeholder="Pilih Kabupaten/Kota" disabled={!provinceId} />
-                    <SelectField label="Kecamatan" value={districtId} onChange={handleDistrictChange} options={districts} loading={disLoading} placeholder="Pilih Kecamatan" disabled={!regencyId} />
-                    <SelectField label="Desa/Kelurahan" value={villageId} onChange={handleVillageChange} options={villages} loading={vilLoading} placeholder="Pilih Desa/Kelurahan" disabled={!districtId} />
+                    <SelectField label="Provinsi" value={provinceId} onChange={handleProvinceChange} options={provinces} loading={provLoading} placeholder="Pilih Provinsi" required />
+                    <SelectField label="Kabupaten/Kota" value={regencyId} onChange={handleRegencyChange} options={regencies} loading={regLoading} placeholder="Pilih Kabupaten/Kota" disabled={!provinceId} required />
+                    <SelectField label="Kecamatan" value={districtId} onChange={handleDistrictChange} options={districts} loading={disLoading} placeholder="Pilih Kecamatan" disabled={!regencyId} required />
+                    <SelectField label="Desa/Kelurahan" value={villageId} onChange={handleVillageChange} options={villages} loading={vilLoading} placeholder="Pilih Desa/Kelurahan" disabled={!districtId} required />
 
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium text-foreground">Alamat Lengkap</Label>
