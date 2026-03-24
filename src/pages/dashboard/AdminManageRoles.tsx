@@ -204,6 +204,14 @@ const AdminManageRoles = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={!!roleChangeTarget}
+        onOpenChange={(open) => { if (!open) setRoleChangeTarget(null); }}
+        title="Ubah Role?"
+        description={`Role "${roleChangeTarget?.name}" akan diubah ke ${roleChangeTarget?.newRole === "merchant" ? "Merchant" : "User"}.`}
+        confirmLabel="Ya, Ubah"
+        onConfirm={() => roleChangeTarget && updateRole(roleChangeTarget.userId, roleChangeTarget.newRole)}
+      />
     </div>
   );
 };
