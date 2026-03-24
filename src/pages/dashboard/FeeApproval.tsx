@@ -120,7 +120,7 @@ const FeeApproval = () => {
               <div className="flex gap-2 shrink-0">
                 <Button
                   size="sm"
-                  onClick={() => handleApprove(event)}
+                  onClick={() => setApproveTarget(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5"
                 >
@@ -130,7 +130,7 @@ const FeeApproval = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleReject(event)}
+                  onClick={() => setRejectTarget(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive gap-1.5"
                 >
