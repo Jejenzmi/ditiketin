@@ -136,6 +136,57 @@ export type Database = {
           },
         ]
       }
+      merchant_applications: {
+        Row: {
+          business_type: string | null
+          company_address: string | null
+          company_name: string
+          created_at: string
+          id: string
+          ktp_number: string
+          npwp_number: string | null
+          pic_email: string
+          pic_name: string
+          pic_phone: string
+          rejection_reason: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          business_type?: string | null
+          company_address?: string | null
+          company_name: string
+          created_at?: string
+          id?: string
+          ktp_number: string
+          npwp_number?: string | null
+          pic_email: string
+          pic_name: string
+          pic_phone: string
+          rejection_reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          business_type?: string | null
+          company_address?: string | null
+          company_name?: string
+          created_at?: string
+          id?: string
+          ktp_number?: string
+          npwp_number?: string | null
+          pic_email?: string
+          pic_name?: string
+          pic_phone?: string
+          rejection_reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
