@@ -92,6 +92,11 @@ const AnimatedRoutes = () => {
                 <AdminManageRoles />
               </ProtectedRoute>
             } />
+            <Route path="admin/fee-approval" element={
+              <ProtectedRoute allowedRoles={["superadmin"]}>
+                <FeeApproval />
+              </ProtectedRoute>
+            } />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
