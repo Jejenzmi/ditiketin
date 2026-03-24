@@ -79,6 +79,7 @@ const CheckoutPage = () => {
     setLoading(true);
     const orderNumber = generateOrderNumber();
 
+    // 1. Create order with "pending" status
     const { data: order, error: orderError } = await supabase.from("orders").insert({
       order_number: orderNumber,
       user_id: user.id,
@@ -88,8 +89,7 @@ const CheckoutPage = () => {
       buyer_phone: form.buyer_phone || null,
       total_amount: grandTotal as any,
       platform_fee: platformFee as any,
-      status: "paid" as any,
-      paid_at: new Date().toISOString(),
+      status: "pending" as any,
     } as any).select().single();
 
     if (orderError || !order) {
@@ -98,6 +98,7 @@ const CheckoutPage = () => {
       return;
     }
 
+    // 2. Create order items and tickets
     for (const item of state.items) {
       const { data: orderItem, error: itemError } = await supabase.from("order_items").insert({
         order_id: order.id,
@@ -127,39 +128,42 @@ const CheckoutPage = () => {
       }
     }
 
-    // Send WhatsApp notification via Fonnte
-    if (form.buyer_phone) {
-      try {
-        const ticketDetails = state.items
-          .map((item) => `• ${item.categoryName} x${item.quantity}`)
-          .join("\n");
+    // 3. Create Flip payment bill
+    try {
+      const { data: flipResult, error: flipError } = await supabase.functions.invoke("create-flip-bill", {
+        body: {
+          order_id: order.id,
+          title: `${state.eventTitle} - ${orderNumber}`,
+          amount: grandTotal,
+          buyer_name: form.buyer_name,
+          buyer_email: form.buyer_email,
+          buyer_phone: form.buyer_phone,
+          redirect_url: `${window.location.origin}/checkout/success?order=${orderNumber}`,
+        },
+      });
 
-        const message =
-          `🎫 *Konfirmasi Pembelian Tiket*\n\n` +
-          `Halo *${form.buyer_name}*,\n` +
-          `Terima kasih telah membeli tiket di *Ditiketin*!\n\n` +
-          `📌 *Event:* ${state.eventTitle}\n` +
-          `🔢 *No. Pesanan:* ${orderNumber}\n\n` +
-          `🎟️ *Detail Tiket:*\n${ticketDetails}\n\n` +
-          `💰 *Total:* Rp ${grandTotal.toLocaleString("id-ID")}\n\n` +
-          `Tunjukkan QR code tiket saat memasuki venue.\n` +
-          `Terima kasih! 🙏`;
-
-        await supabase.functions.invoke("send-whatsapp", {
-          body: {
-            phone: form.buyer_phone,
-            message,
-          },
-        });
-      } catch (err) {
-        console.error("Failed to send WhatsApp notification:", err);
+      if (flipError) {
+        console.error("Flip error:", flipError);
+        toast.error("Gagal membuat link pembayaran. Silakan coba lagi.");
+        setLoading(false);
+        return;
       }
+
+      if (flipResult?.link_url || flipResult?.payment_url) {
+        // Redirect to Flip payment page
+        const paymentUrl = flipResult.payment_url || flipResult.link_url;
+        toast.success("Mengarahkan ke halaman pembayaran...");
+        window.location.href = paymentUrl;
+        return;
+      }
+    } catch (err) {
+      console.error("Failed to create Flip bill:", err);
+      toast.error("Gagal membuat link pembayaran.");
+      setLoading(false);
+      return;
     }
 
     setLoading(false);
-    navigate("/checkout/success", {
-      state: { orderNumber, eventTitle: state.eventTitle, grandTotal, items: state.items },
-    });
   };
 
   return (

@@ -180,6 +180,9 @@ export type Database = {
           created_at: string
           event_id: string
           expires_at: string | null
+          flip_link_id: string | null
+          flip_link_url: string | null
+          flip_payment_id: string | null
           id: string
           order_number: string
           paid_at: string | null
@@ -196,6 +199,9 @@ export type Database = {
           created_at?: string
           event_id: string
           expires_at?: string | null
+          flip_link_id?: string | null
+          flip_link_url?: string | null
+          flip_payment_id?: string | null
           id?: string
           order_number: string
           paid_at?: string | null
@@ -212,6 +218,9 @@ export type Database = {
           created_at?: string
           event_id?: string
           expires_at?: string | null
+          flip_link_id?: string | null
+          flip_link_url?: string | null
+          flip_payment_id?: string | null
           id?: string
           order_number?: string
           paid_at?: string | null
