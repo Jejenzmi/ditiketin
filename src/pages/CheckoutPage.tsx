@@ -138,7 +138,7 @@ const CheckoutPage = () => {
           totalAmount: grandTotal,
         },
       });
-    } catch { /* best-effort */ }
+    } catch (err) { console.error("Failed to send purchase email:", err); }
 
     setLoading(false);
     navigate("/checkout/success", {
