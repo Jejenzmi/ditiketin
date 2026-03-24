@@ -61,6 +61,7 @@ const EditEvent = () => {
     e.preventDefault();
     if (!user || !id) return;
     setLoading(true);
+    const feeChanged = form.platform_fee_percent !== 3;
     const { error } = await supabase.from("events").update({
       title: form.title, category: form.category as any, type: form.type as any,
       description: form.description || null, short_description: form.short_description || null,
@@ -68,6 +69,8 @@ const EditEvent = () => {
       city: form.city, country: form.country, event_date: form.event_date,
       event_end_date: form.event_end_date || null, image_url: form.image_url || null,
       min_price: form.min_price as any, max_price: form.max_price as any, status: form.status as any,
+      platform_fee_percent: form.platform_fee_percent,
+      fee_status: feeChanged ? "pending_approval" : form.fee_status,
     } as any).eq("id", id);
     setLoading(false);
     if (error) toast.error("Gagal menyimpan: " + error.message);
