@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock, Eye, ExternalLink, Image } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const MerchantApproval = () => {
   const { role } = useAuth();
