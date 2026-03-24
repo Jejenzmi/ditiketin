@@ -213,7 +213,7 @@ const GateKeeperManagement = () => {
                         <p className="text-[10px] text-muted-foreground font-mono">{gk.user_id.slice(0, 12)}...</p>
                       </div>
                       <button
-                        onClick={() => handleDelete(gk.id)}
+                        onClick={() => setDeleteTarget({ id: gk.id, name: gk.name })}
                         className="p-2 rounded-lg text-destructive/60 hover:text-destructive hover:bg-destructive/10 transition-all"
                       >
                         <Trash2 className="w-4 h-4" />
