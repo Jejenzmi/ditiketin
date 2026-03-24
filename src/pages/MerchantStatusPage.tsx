@@ -53,11 +53,7 @@ const MerchantStatusPage = () => {
     setResult(null);
 
     const { data, error } = await supabase
-      .from("merchant_applications")
-      .select("company_name, pic_name, status, rejection_reason, created_at")
-      .eq("pic_email", email.trim().toLowerCase())
-      .order("created_at", { ascending: false })
-      .limit(1)
+      .rpc("check_merchant_status", { p_email: email.trim().toLowerCase() })
       .maybeSingle();
 
     setLoading(false);
