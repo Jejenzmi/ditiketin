@@ -302,7 +302,7 @@ const CheckoutPage = () => {
                     </div>
                   ))}
                   <div className="flex justify-between text-sm pt-1">
-                    <span className="text-muted-foreground">Biaya layanan (3%)</span>
+                    <span className="text-muted-foreground">Biaya layanan ({feePercent}%)</span>
                     <span className="text-foreground">{formatPrice(platformFee)}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold pt-3 border-t border-border">
