@@ -148,6 +148,8 @@ const MerchantRegisterPage = () => {
         pic_phone: phone,
         pic_email: email,
         business_type: businessType || null,
+        ktp_file_url: ktpFileUrl || null,
+        npwp_file_url: npwpFileUrl || null,
         status: "pending",
       } as any);
 
