@@ -30,7 +30,7 @@ const Footer = () => {
             <ul className="space-y-2.5 text-sm text-navbar-foreground/60">
               <li><Link to="/" className="hover:text-primary transition-colors">FAQ</Link></li>
               <li><Link to="/" className="hover:text-primary transition-colors">Hubungi Kami</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Syarat & Ketentuan</Link></li>
+              <li><Link to="/terms" className="hover:text-primary transition-colors">Syarat & Ketentuan</Link></li>
             </ul>
           </div>
 
