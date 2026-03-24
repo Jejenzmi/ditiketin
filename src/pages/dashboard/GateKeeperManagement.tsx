@@ -29,6 +29,7 @@ const GateKeeperManagement = () => {
   const [gateKeepers, setGateKeepers] = useState<GateKeeper[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   // New gate keeper form
   const [gkName, setGkName] = useState("");
