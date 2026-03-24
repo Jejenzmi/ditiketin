@@ -367,8 +367,16 @@ const MerchantRegisterPage = () => {
                       </ul>
                     </div>
 
-                    <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-accent to-accent/90 shadow-md shadow-accent/20 active:scale-[0.98]" disabled={loading}>
+                    <label className="flex items-start gap-2 cursor-pointer">
+                      <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} className="mt-1 w-4 h-4 rounded border-border text-primary focus:ring-primary/20" />
+                      <span className="text-xs text-muted-foreground leading-relaxed">
+                        Saya menyetujui <Link to="/terms" target="_blank" className="text-accent hover:underline font-medium">Syarat & Ketentuan</Link> dan <Link to="/privacy-policy" target="_blank" className="text-accent hover:underline font-medium">Kebijakan Privasi</Link> Ditiketin
+                      </span>
+                    </label>
+
+                    <Button type="submit" className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-accent to-accent/90 shadow-md shadow-accent/20 active:scale-[0.98]" disabled={loading || !agreeTerms}>
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Daftar sebagai Merchant <ArrowRight className="w-4 h-4" /></>}
+                    </Button>
                     </Button>
                   </div>
                 </form>
