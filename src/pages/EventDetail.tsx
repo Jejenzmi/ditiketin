@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { MapPin, ChevronRight, Minus, Plus, Calendar, Clock, Users, Share2, Heart, ArrowLeft, Loader2, Ticket, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useTrackView, useWishlist } from "@/hooks/useBehavior";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
@@ -18,6 +19,12 @@ const EventDetail = () => {
   const [showTicketSheet, setShowTicketSheet] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const trackView = useTrackView(event?.id);
+  const { isWishlisted, toggleWishlist } = useWishlist();
+
+  useEffect(() => {
+    if (event?.id) trackView.mutate();
+  }, [event?.id]);
 
   const updateQty = (catId: string, delta: number) => {
     setQuantities((prev) => {
@@ -146,8 +153,11 @@ const EventDetail = () => {
             >
               <Share2 className="w-4 h-4 text-white" />
             </button>
-            <button className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform">
-              <Heart className="w-4 h-4 text-white" />
+            <button
+              onClick={() => { if (!user) { toast.error("Login untuk menambah wishlist"); return; } event && toggleWishlist.mutate(event.id); }}
+              className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform"
+            >
+              <Heart className={`w-4 h-4 ${event && isWishlisted(event.id) ? "text-red-500 fill-red-500" : "text-white"}`} />
             </button>
           </div>
         </div>
@@ -273,8 +283,11 @@ const EventDetail = () => {
               <button onClick={handleShare} className="p-2.5 rounded-xl border border-border hover:bg-primary/5 hover:border-primary/30 transition-all text-muted-foreground hover:text-primary">
                 <Share2 className="w-4 h-4" />
               </button>
-              <button className="p-2.5 rounded-xl border border-border hover:bg-destructive/5 hover:border-destructive/30 transition-all text-muted-foreground hover:text-destructive">
-                <Heart className="w-4 h-4" />
+              <button
+                onClick={() => { if (!user) { toast.error("Login untuk menambah wishlist"); return; } event && toggleWishlist.mutate(event.id); }}
+                className={`p-2.5 rounded-xl border border-border transition-all ${event && isWishlisted(event.id) ? "bg-red-500/10 border-red-500/30 text-red-500" : "hover:bg-destructive/5 hover:border-destructive/30 text-muted-foreground hover:text-destructive"}`}
+              >
+                <Heart className={`w-4 h-4 ${event && isWishlisted(event.id) ? "fill-red-500" : ""}`} />
               </button>
             </div>
           </div>

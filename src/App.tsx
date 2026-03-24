@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { AnimatePresence } from "framer-motion";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SitiketChat from "@/components/SitiketChat";
 
 // Critical path — loaded eagerly
 import Index from "./pages/Index";
@@ -135,6 +136,7 @@ const App = () => (
           <BrowserRouter>
             <AnimatedRoutes />
             <MobileBottomNav />
+            <SitiketChat />
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
