@@ -172,7 +172,7 @@ const AdminManageRoles = () => {
                         ) : u.role === "user" ? (
                           <Button
                             size="sm"
-                            onClick={() => updateRole(u.user_id, "merchant")}
+                            onClick={() => setRoleChangeTarget({ userId: u.user_id, name: u.full_name || u.user_id, newRole: "merchant" })}
                             disabled={updating === u.user_id}
                             className="h-8 text-xs rounded-lg bg-accent/10 text-accent hover:bg-accent/20 border-0 shadow-none"
                             variant="outline"
@@ -182,7 +182,7 @@ const AdminManageRoles = () => {
                         ) : (
                           <Button
                             size="sm"
-                            onClick={() => updateRole(u.user_id, "user")}
+                            onClick={() => setRoleChangeTarget({ userId: u.user_id, name: u.full_name || u.user_id, newRole: "user" })}
                             disabled={updating === u.user_id}
                             className="h-8 text-xs rounded-lg bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-none"
                             variant="outline"
