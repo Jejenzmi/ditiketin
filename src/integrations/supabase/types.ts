@@ -433,6 +433,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_sold: {
+        Args: { cat_id: string; qty: number }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "superadmin" | "merchant" | "user"
