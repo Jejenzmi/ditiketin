@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User, ArrowRight, Ticket, MapPin, Calendar, Phone, ChevronDown } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight, ArrowLeft, MapPin, Calendar, Phone, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
 import { useProvinces, useRegencies, useDistricts, useVillages } from "@/hooks/useRegions";
+import logoImg from "@/assets/logo-ditiketin.png";
 
 const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled }: {
   label: string; value: string; onChange: (v: string) => void;
@@ -83,23 +84,24 @@ const RegisterPage = () => {
     setVillageName(villages.find((v) => v.id === id)?.name || "");
   };
 
+  // Step 1: Personal data validation
   const handleNextStep = () => {
     if (!fullName.trim()) { toast.error("Nama lengkap wajib diisi"); return; }
     if (!email.trim()) { toast.error("Email wajib diisi"); return; }
     if (!phone.trim()) { toast.error("Nomor HP wajib diisi"); return; }
-    if (password.length < 6) { toast.error("Password minimal 6 karakter"); return; }
-    if (password !== confirmPassword) { toast.error("Password tidak cocok"); return; }
-    setStep(2);
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
     if (!birthDate) { toast.error("Tanggal lahir wajib diisi"); return; }
     if (!provinceId) { toast.error("Provinsi wajib dipilih"); return; }
     if (!regencyId) { toast.error("Kabupaten/Kota wajib dipilih"); return; }
     if (!districtId) { toast.error("Kecamatan wajib dipilih"); return; }
     if (!villageId) { toast.error("Desa/Kelurahan wajib dipilih"); return; }
     if (!address.trim()) { toast.error("Alamat lengkap wajib diisi"); return; }
+    setStep(2);
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password.length < 6) { toast.error("Password minimal 6 karakter"); return; }
+    if (password !== confirmPassword) { toast.error("Password tidak cocok"); return; }
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
@@ -150,14 +152,11 @@ const RegisterPage = () => {
             {/* Logo */}
             <div className="text-center mb-5">
               <Link to="/" className="inline-flex items-center gap-2 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/30">
-                  <Ticket className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold text-white font-display">Ditiketin</span>
+                <img src={logoImg} alt="Ditiketin" className="h-8" />
               </Link>
               <h1 className="text-2xl font-bold text-white font-display">Buat Akun</h1>
               <p className="text-white/50 text-sm mt-1">
-                {step === 1 ? "Isi data akun kamu" : "Lengkapi data diri kamu"}
+                {step === 1 ? "Isi data diri kamu" : "Buat password untuk akun kamu"}
               </p>
             </div>
 
@@ -169,7 +168,7 @@ const RegisterPage = () => {
               </div>
               <div className="flex items-center gap-1.5 flex-1">
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${step >= 2 ? "bg-primary text-primary-foreground" : "bg-white/10 text-white/40"}`}>2</div>
-                <div className={`flex-1 h-1 rounded-full bg-white/10`} />
+                <div className="flex-1 h-1 rounded-full bg-white/10" />
               </div>
             </div>
 
@@ -179,7 +178,7 @@ const RegisterPage = () => {
 
               {step === 1 ? (
                 <div className="p-5">
-                  <p className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">Langkah 1 — Akun</p>
+                  <p className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">Langkah 1 — Data Diri</p>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium text-foreground">Nama Lengkap</Label>
@@ -202,36 +201,7 @@ const RegisterPage = () => {
                         <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
                       </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Password</Label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Konfirmasi Password</Label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang password" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
-                      </div>
-                    </div>
-                    <Button onClick={handleNextStep} className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20 active:scale-[0.98]">
-                      Lanjutkan <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-border text-center text-sm">
-                    <span className="text-muted-foreground">Sudah punya akun? </span>
-                    <Link to="/login" className="text-primary font-semibold hover:underline">Masuk</Link>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleRegister} className="p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-semibold text-primary uppercase tracking-wider">Langkah 2 — Data Diri</p>
-                    <button type="button" onClick={() => setStep(1)} className="text-xs text-muted-foreground hover:text-primary transition-colors">← Kembali</button>
-                  </div>
-                  <div className="space-y-3">
+
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
                         <Label className="text-sm font-medium text-foreground">Tanggal Lahir</Label>
@@ -283,6 +253,38 @@ const RegisterPage = () => {
                       <Input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="Kode pos" className="h-11 rounded-xl bg-muted/50 border-border" />
                     </div>
 
+                    <Button onClick={handleNextStep} className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20 active:scale-[0.98]">
+                      Lanjutkan <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-border text-center text-sm">
+                    <span className="text-muted-foreground">Sudah punya akun? </span>
+                    <Link to="/login" className="text-primary font-semibold hover:underline">Masuk</Link>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleRegister} className="p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs font-semibold text-primary uppercase tracking-wider">Langkah 2 — Password</p>
+                    <button type="button" onClick={() => setStep(1)} className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1">
+                      <ArrowLeft className="w-3 h-3" /> Kembali
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm font-medium text-foreground">Password</Label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-sm font-medium text-foreground">Konfirmasi Password</Label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang password" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
+                      </div>
+                    </div>
                     <Button
                       type="submit"
                       className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20 active:scale-[0.98]"
