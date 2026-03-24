@@ -153,8 +153,11 @@ const EventDetail = () => {
             >
               <Share2 className="w-4 h-4 text-white" />
             </button>
-            <button className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform">
-              <Heart className="w-4 h-4 text-white" />
+            <button
+              onClick={() => { if (!user) { toast.error("Login untuk menambah wishlist"); return; } event && toggleWishlist.mutate(event.id); }}
+              className="w-10 h-10 rounded-full bg-secondary/80 backdrop-blur-xl flex items-center justify-center border border-white/10 active:scale-90 transition-transform"
+            >
+              <Heart className={`w-4 h-4 ${event && isWishlisted(event.id) ? "text-red-500 fill-red-500" : "text-white"}`} />
             </button>
           </div>
         </div>
