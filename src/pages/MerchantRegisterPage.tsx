@@ -312,8 +312,8 @@ const MerchantRegisterPage = () => {
 
                     <div className="border-t border-border/50 pt-3 space-y-3">
                       <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Upload Dokumen</p>
-                      <DocumentUpload userId={tempUserId || "temp"} label="Foto KTP (PIC)" folder="ktp" value={ktpFileUrl} onChange={setKtpFileUrl} />
-                      <DocumentUpload userId={tempUserId || "temp"} label="Foto NPWP (opsional)" folder="npwp" value={npwpFileUrl} onChange={setNpwpFileUrl} />
+                      <DocumentUpload label="Foto KTP (PIC)" value={ktpFile} onChange={setKtpFile} />
+                      <DocumentUpload label="Foto NPWP (opsional)" value={npwpFile} onChange={setNpwpFile} />
                     </div>
 
                     <Button onClick={handleStep2} className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-accent to-accent/90 shadow-md shadow-accent/20 active:scale-[0.98]">
