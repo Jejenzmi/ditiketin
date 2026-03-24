@@ -272,7 +272,7 @@ const RegisterPage = () => {
                   </div>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-medium text-foreground">Password</Label>
+                      <Label className="text-sm font-medium text-foreground">Password <span className="text-destructive">*</span></Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" required className="pl-10 h-11 rounded-xl bg-muted/50 border-border" />
