@@ -32,6 +32,7 @@ const DashboardLayout = () => {
     ...(isSuperadmin ? [
       { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
       { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
+      { label: "Merchant", path: "/dashboard/admin/merchants", icon: Building2 },
     ] : []),
   ];
 
