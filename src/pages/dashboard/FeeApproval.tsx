@@ -15,6 +15,8 @@ const FeeApproval = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [approveTarget, setApproveTarget] = useState<any>(null);
+  const [rejectTarget, setRejectTarget] = useState<any>(null);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["fee-approval-events"],
