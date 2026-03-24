@@ -62,7 +62,7 @@ const ProfilePage = () => {
     setTicketsLoading(true);
     supabase
       .from("orders")
-      .select("*, order_items(*, ticket_categories(name, price), tickets(id, qr_code, status, holder_name))")
+      .select("*, events(title, slug), order_items(*, ticket_categories(name, price), tickets(id, qr_code, status, holder_name))")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
@@ -267,7 +267,8 @@ const ProfilePage = () => {
                       <div className="p-4 md:p-5 bg-muted/30 border-b border-border flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="text-xs text-muted-foreground font-mono">#{order.order_number}</span>
-                          <p className="text-sm font-semibold text-foreground">{formatDateShort(order.created_at)}</p>
+                          <p className="text-sm font-semibold text-foreground">{(order as any).events?.title || "Event"}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{formatDateShort(order.created_at)}</p>
                         </div>
                         <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${statusBadge(order.status)}`}>
                           {order.status}
