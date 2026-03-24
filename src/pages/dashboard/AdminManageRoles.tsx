@@ -20,6 +20,7 @@ const AdminManageRoles = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [updating, setUpdating] = useState<string | null>(null);
+  const [roleChangeTarget, setRoleChangeTarget] = useState<{ userId: string; name: string; newRole: "merchant" | "user" } | null>(null);
 
   const fetchUsers = async () => {
     setLoading(true);
