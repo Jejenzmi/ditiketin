@@ -117,13 +117,14 @@ const GateKeeperManagement = () => {
     setGateKeepers(refreshed || []);
   };
 
-  const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("gate_keepers").delete().eq("id", id);
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("gate_keepers").delete().eq("id", deleteTarget.id);
     if (error) {
       toast.error("Gagal menghapus gate keeper");
       return;
     }
-    setGateKeepers((prev) => prev.filter((gk) => gk.id !== id));
+    setGateKeepers((prev) => prev.filter((gk) => gk.id !== deleteTarget.id));
     toast.success("Gate keeper dihapus");
   };
 
