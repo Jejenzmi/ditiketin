@@ -226,6 +226,15 @@ const GateKeeperManagement = () => {
           </div>
         </>
       )}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title="Hapus Gate Keeper?"
+        description={`Gate keeper "${deleteTarget?.name}" akan dihapus dari event ini.`}
+        confirmLabel="Ya, Hapus"
+        variant="destructive"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 };

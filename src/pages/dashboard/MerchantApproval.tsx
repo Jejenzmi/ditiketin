@@ -21,6 +21,8 @@ const MerchantApproval = () => {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLabel, setPreviewLabel] = useState("");
+  const [approveTarget, setApproveTarget] = useState<any>(null);
+  const [rejectConfirmTarget, setRejectConfirmTarget] = useState<any>(null);
 
   const { data: applications, isLoading } = useQuery({
     queryKey: ["merchant-applications"],
