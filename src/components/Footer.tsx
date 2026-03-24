@@ -30,7 +30,7 @@ const Footer = () => {
             <ul className="space-y-2.5 text-sm text-navbar-foreground/60">
               <li><Link to="/" className="hover:text-primary transition-colors">FAQ</Link></li>
               <li><Link to="/" className="hover:text-primary transition-colors">Hubungi Kami</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Syarat & Ketentuan</Link></li>
+              <li><Link to="/terms" className="hover:text-primary transition-colors">Syarat & Ketentuan</Link></li>
             </ul>
           </div>
 
@@ -47,8 +47,8 @@ const Footer = () => {
         <div className="mt-10 pt-6 border-t border-navbar-foreground/10 flex flex-col md:flex-row items-center justify-between gap-3">
           <p className="text-xs text-navbar-foreground/40">&copy; 2026 Ditiketin. Semua hak dilindungi.</p>
           <div className="flex gap-4 text-xs text-navbar-foreground/40">
-            <Link to="/" className="hover:text-navbar-foreground/60 transition-colors">Kebijakan Privasi</Link>
-            <Link to="/" className="hover:text-navbar-foreground/60 transition-colors">Syarat Penggunaan</Link>
+            <Link to="/privacy-policy" className="hover:text-navbar-foreground/60 transition-colors">Kebijakan Privasi</Link>
+            <Link to="/terms" className="hover:text-navbar-foreground/60 transition-colors">Syarat Penggunaan</Link>
           </div>
         </div>
       </div>
