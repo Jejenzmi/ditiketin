@@ -67,7 +67,17 @@ const ScannerPage = () => {
       setResult({ status: "not_found", message: "Tiket tidak ditemukan. QR code tidak valid." });
       return;
     }
-    if ((ticket as any).events?.organizer_id !== user.id) {
+
+    // Check role from auth context
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .limit(1)
+      .single();
+    const isSuperadmin = roleData?.role === "superadmin";
+
+    if ((ticket as any).events?.organizer_id !== user.id && !isSuperadmin) {
       setResult({ status: "error", message: "Anda bukan penyelenggara event ini." });
       return;
     }
