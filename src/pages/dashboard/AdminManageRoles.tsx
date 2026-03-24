@@ -5,6 +5,7 @@ import { Search, Shield, ShieldCheck, Users, Store, UserCheck, Loader2 } from "l
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface UserWithRole {
   user_id: string;
@@ -19,6 +20,7 @@ const AdminManageRoles = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [updating, setUpdating] = useState<string | null>(null);
+  const [roleChangeTarget, setRoleChangeTarget] = useState<{ userId: string; name: string; newRole: "merchant" | "user" } | null>(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -170,7 +172,7 @@ const AdminManageRoles = () => {
                         ) : u.role === "user" ? (
                           <Button
                             size="sm"
-                            onClick={() => updateRole(u.user_id, "merchant")}
+                            onClick={() => setRoleChangeTarget({ userId: u.user_id, name: u.full_name || u.user_id, newRole: "merchant" })}
                             disabled={updating === u.user_id}
                             className="h-8 text-xs rounded-lg bg-accent/10 text-accent hover:bg-accent/20 border-0 shadow-none"
                             variant="outline"
@@ -180,7 +182,7 @@ const AdminManageRoles = () => {
                         ) : (
                           <Button
                             size="sm"
-                            onClick={() => updateRole(u.user_id, "user")}
+                            onClick={() => setRoleChangeTarget({ userId: u.user_id, name: u.full_name || u.user_id, newRole: "user" })}
                             disabled={updating === u.user_id}
                             className="h-8 text-xs rounded-lg bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-none"
                             variant="outline"
@@ -202,6 +204,14 @@ const AdminManageRoles = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={!!roleChangeTarget}
+        onOpenChange={(open) => { if (!open) setRoleChangeTarget(null); }}
+        title="Ubah Role?"
+        description={`Role "${roleChangeTarget?.name}" akan diubah ke ${roleChangeTarget?.newRole === "merchant" ? "Merchant" : "User"}.`}
+        confirmLabel="Ya, Ubah"
+        onConfirm={() => roleChangeTarget && updateRole(roleChangeTarget.userId, roleChangeTarget.newRole)}
+      />
     </div>
   );
 };

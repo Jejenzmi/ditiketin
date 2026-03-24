@@ -8,12 +8,15 @@ import { toast } from "sonner";
 import { Loader2, CheckCircle2, XCircle, Percent, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const FeeApproval = () => {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [approveTarget, setApproveTarget] = useState<any>(null);
+  const [rejectTarget, setRejectTarget] = useState<any>(null);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["fee-approval-events"],
@@ -117,7 +120,7 @@ const FeeApproval = () => {
               <div className="flex gap-2 shrink-0">
                 <Button
                   size="sm"
-                  onClick={() => handleApprove(event)}
+                  onClick={() => setApproveTarget(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5"
                 >
@@ -127,7 +130,7 @@ const FeeApproval = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleReject(event)}
+                  onClick={() => setRejectTarget(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive gap-1.5"
                 >
@@ -138,6 +141,23 @@ const FeeApproval = () => {
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={!!approveTarget}
+        onOpenChange={(open) => { if (!open) setApproveTarget(null); }}
+        title="Approve Fee?"
+        description={`Fee platform ${approveTarget?.platform_fee_percent}% untuk event "${approveTarget?.title}" akan disetujui.`}
+        confirmLabel="Ya, Approve"
+        onConfirm={() => handleApprove(approveTarget)}
+      />
+      <ConfirmDialog
+        open={!!rejectTarget}
+        onOpenChange={(open) => { if (!open) setRejectTarget(null); }}
+        title="Tolak Fee?"
+        description={`Fee platform ${rejectTarget?.platform_fee_percent}% untuk event "${rejectTarget?.title}" akan ditolak dan dikembalikan ke default 3%.`}
+        confirmLabel="Ya, Tolak"
+        variant="destructive"
+        onConfirm={() => handleReject(rejectTarget)}
+      />
     </div>
   );
 };

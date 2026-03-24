@@ -10,6 +10,7 @@ import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileTex
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const MerchantApproval = () => {
   const { role } = useAuth();
@@ -20,6 +21,8 @@ const MerchantApproval = () => {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLabel, setPreviewLabel] = useState("");
+  const [approveTarget, setApproveTarget] = useState<any>(null);
+  const [rejectConfirmTarget, setRejectConfirmTarget] = useState<any>(null);
 
   const { data: applications, isLoading } = useQuery({
     queryKey: ["merchant-applications"],
@@ -189,14 +192,14 @@ const MerchantApproval = () => {
                         <Input value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder="Masukkan alasan..." className="h-9 rounded-xl text-sm" />
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline" onClick={() => { setRejectingId(null); setRejectReason(""); }} className="rounded-xl text-xs">Batal</Button>
-                          <Button size="sm" onClick={() => handleReject(app)} disabled={processingId === app.id} className="rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs gap-1">
+                          <Button size="sm" onClick={() => setRejectConfirmTarget(app)} disabled={processingId === app.id} className="rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs gap-1">
                             {processingId === app.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />} Konfirmasi Tolak
                           </Button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex gap-2">
-                        <Button size="sm" onClick={() => handleApprove(app)} disabled={processingId === app.id} className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5">
+                        <Button size="sm" onClick={() => setApproveTarget(app)} disabled={processingId === app.id} className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5">
                           {processingId === app.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />} Approve
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => setRejectingId(app.id)} className="rounded-xl hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive gap-1.5">
@@ -233,6 +236,25 @@ const MerchantApproval = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={!!approveTarget}
+        onOpenChange={(open) => { if (!open) setApproveTarget(null); }}
+        title="Approve Merchant?"
+        description={`Merchant "${approveTarget?.company_name}" akan disetujui dan mendapat akses dashboard.`}
+        confirmLabel="Ya, Approve"
+        onConfirm={() => handleApprove(approveTarget)}
+      />
+
+      <ConfirmDialog
+        open={!!rejectConfirmTarget}
+        onOpenChange={(open) => { if (!open) setRejectConfirmTarget(null); }}
+        title="Tolak Merchant?"
+        description={`Pendaftaran merchant "${rejectConfirmTarget?.company_name}" akan ditolak.${rejectReason ? ` Alasan: ${rejectReason}` : ""}`}
+        confirmLabel="Ya, Tolak"
+        variant="destructive"
+        onConfirm={() => handleReject(rejectConfirmTarget)}
+      />
     </div>
   );
 };

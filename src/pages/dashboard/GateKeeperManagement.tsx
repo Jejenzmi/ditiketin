@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, UserPlus, Trash2, ScanLine, Shield } from "lucide-react";
 import { motion } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface GateKeeper {
   id: string;
@@ -28,6 +29,7 @@ const GateKeeperManagement = () => {
   const [gateKeepers, setGateKeepers] = useState<GateKeeper[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   // New gate keeper form
   const [gkName, setGkName] = useState("");
@@ -115,13 +117,14 @@ const GateKeeperManagement = () => {
     setGateKeepers(refreshed || []);
   };
 
-  const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("gate_keepers").delete().eq("id", id);
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("gate_keepers").delete().eq("id", deleteTarget.id);
     if (error) {
       toast.error("Gagal menghapus gate keeper");
       return;
     }
-    setGateKeepers((prev) => prev.filter((gk) => gk.id !== id));
+    setGateKeepers((prev) => prev.filter((gk) => gk.id !== deleteTarget.id));
     toast.success("Gate keeper dihapus");
   };
 
@@ -210,7 +213,7 @@ const GateKeeperManagement = () => {
                         <p className="text-[10px] text-muted-foreground font-mono">{gk.user_id.slice(0, 12)}...</p>
                       </div>
                       <button
-                        onClick={() => handleDelete(gk.id)}
+                        onClick={() => setDeleteTarget({ id: gk.id, name: gk.name })}
                         className="p-2 rounded-lg text-destructive/60 hover:text-destructive hover:bg-destructive/10 transition-all"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -223,6 +226,15 @@ const GateKeeperManagement = () => {
           </div>
         </>
       )}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title="Hapus Gate Keeper?"
+        description={`Gate keeper "${deleteTarget?.name}" akan dihapus dari event ini.`}
+        confirmLabel="Ya, Hapus"
+        variant="destructive"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 };
