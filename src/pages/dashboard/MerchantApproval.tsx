@@ -153,6 +153,31 @@ const MerchantApproval = () => {
                   <div className="flex items-center gap-2"><CreditCard className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span className="text-muted-foreground">KTP:</span><span className="text-foreground font-medium">{app.ktp_number}</span></div>
                   {app.npwp_number && <div className="flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span className="text-muted-foreground">NPWP:</span><span className="text-foreground font-medium">{app.npwp_number}</span></div>}
                 </div>
+
+                {/* Document previews */}
+                {(app.ktp_file_url || app.npwp_file_url) && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {app.ktp_file_url && (
+                      <button
+                        type="button"
+                        onClick={() => { setPreviewUrl(app.ktp_file_url); setPreviewLabel("Dokumen KTP - " + app.pic_name); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 text-accent text-xs font-medium hover:bg-accent/20 transition-colors"
+                      >
+                        <Image className="w-3.5 h-3.5" /> Lihat KTP
+                      </button>
+                    )}
+                    {app.npwp_file_url && (
+                      <button
+                        type="button"
+                        onClick={() => { setPreviewUrl(app.npwp_file_url); setPreviewLabel("Dokumen NPWP - " + app.pic_name); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                      >
+                        <Image className="w-3.5 h-3.5" /> Lihat NPWP
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {app.company_address && <p className="text-xs text-muted-foreground">📍 {app.company_address}</p>}
                 {app.rejection_reason && <p className="text-xs text-destructive">Alasan ditolak: {app.rejection_reason}</p>}
 
