@@ -159,6 +159,50 @@ const Index = () => {
             </div>
           </section>
 
+          {/* Recommended for you */}
+          {recommended && recommended.length > 0 && (
+            <section className="py-5 md:py-8">
+              <div className="container mx-auto px-4">
+                <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Star className="w-5 h-5 text-accent" />
+                    <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight font-display">
+                      {user ? "Rekomendasi Untukmu" : "Event Populer"}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    {recommended.map((event, i) => (
+                      <motion.div key={event.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}>
+                        <EventCard event={event} />
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            </section>
+          )}
+
+          {/* Recently viewed */}
+          {user && recentlyViewed && recentlyViewed.length > 0 && (
+            <section className="py-5 md:py-8">
+              <div className="container mx-auto px-4">
+                <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Clock className="w-5 h-5 text-primary" />
+                    <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight font-display">Terakhir Dilihat</h2>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    {recentlyViewed.map((event, i) => (
+                      <motion.div key={event.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}>
+                        <EventCard event={event} />
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            </section>
+          )}
+
           <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
           <AttractionSection title="Yang Seru di Singapura" country="Singapore" />
