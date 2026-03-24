@@ -27,6 +27,9 @@ const DashboardLayout = () => {
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    ...(isMerchant ? [
+      { label: "Status Pendaftaran", path: "/dashboard/merchant-status", icon: FileCheck },
+    ] : []),
     ...(isMerchant || isSuperadmin ? [
       { label: "Event Saya", path: "/dashboard/events", icon: List },
       { label: "Buat Event", path: "/dashboard/events/create", icon: CalendarPlus },

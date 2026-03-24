@@ -211,6 +211,16 @@ const MerchantApproval = () => {
                         <Image className="w-3.5 h-3.5" /> Lihat NPWP
                       </button>
                     )}
+                    {(app.ktp_file_url || app.npwp_file_url) && (
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadDocs(app)}
+                        disabled={downloadingId === app.id}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-foreground text-xs font-medium hover:bg-muted/80 transition-colors"
+                      >
+                        {downloadingId === app.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Download ZIP
+                      </button>
+                    )}
                   </div>
                 )}
 

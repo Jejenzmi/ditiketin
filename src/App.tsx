@@ -87,6 +87,7 @@ const AnimatedRoutes = () => {
             </ProtectedRoute>
           }>
             <Route index element={<DashboardHome />} />
+            <Route path="merchant-status" element={<MerchantStatusDashboard />} />
             <Route path="events" element={<EventsList />} />
             <Route path="events/create" element={<CreateEvent />} />
             <Route path="events/edit/:id" element={<EditEvent />} />
