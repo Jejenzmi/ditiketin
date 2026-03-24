@@ -128,7 +128,30 @@ const MerchantRegisterPage = () => {
     if (error) { setLoading(false); toast.error(error.message); return; }
 
     if (data.user) {
-      // 2. Update profile
+      // 2. Upload documents if provided
+      let ktpUrl: string | null = null;
+      let npwpUrl: string | null = null;
+
+      if (ktpFile) {
+        const ext = ktpFile.name.split(".").pop();
+        const path = `${data.user.id}/ktp/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("merchant-documents").upload(path, ktpFile);
+        if (!upErr) {
+          const { data: urlData } = supabase.storage.from("merchant-documents").getPublicUrl(path);
+          ktpUrl = urlData.publicUrl;
+        }
+      }
+      if (npwpFile) {
+        const ext = npwpFile.name.split(".").pop();
+        const path = `${data.user.id}/npwp/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("merchant-documents").upload(path, npwpFile);
+        if (!upErr) {
+          const { data: urlData } = supabase.storage.from("merchant-documents").getPublicUrl(path);
+          npwpUrl = urlData.publicUrl;
+        }
+      }
+
+      // 3. Update profile
       const fullAddr = `${companyAddress}, ${villageName}, ${districtName}, ${regencyName}, ${provinceName}`.replace(/, ,/g, ",").replace(/^, |, $/g, "");
       await supabase.from("profiles").update({
         phone,
@@ -136,7 +159,7 @@ const MerchantRegisterPage = () => {
         province: provinceName,
       }).eq("user_id", data.user.id);
 
-      // 3. Create merchant application
+      // 4. Create merchant application
       await supabase.from("merchant_applications").insert({
         user_id: data.user.id,
         company_name: companyName,
@@ -147,8 +170,8 @@ const MerchantRegisterPage = () => {
         pic_phone: phone,
         pic_email: email,
         business_type: businessType || null,
-        ktp_file_url: ktpFileUrl || null,
-        npwp_file_url: npwpFileUrl || null,
+        ktp_file_url: ktpUrl,
+        npwp_file_url: npwpUrl,
         status: "pending",
       } as any);
 
