@@ -283,8 +283,11 @@ const EventDetail = () => {
               <button onClick={handleShare} className="p-2.5 rounded-xl border border-border hover:bg-primary/5 hover:border-primary/30 transition-all text-muted-foreground hover:text-primary">
                 <Share2 className="w-4 h-4" />
               </button>
-              <button className="p-2.5 rounded-xl border border-border hover:bg-destructive/5 hover:border-destructive/30 transition-all text-muted-foreground hover:text-destructive">
-                <Heart className="w-4 h-4" />
+              <button
+                onClick={() => { if (!user) { toast.error("Login untuk menambah wishlist"); return; } event && toggleWishlist.mutate(event.id); }}
+                className={`p-2.5 rounded-xl border border-border transition-all ${event && isWishlisted(event.id) ? "bg-red-500/10 border-red-500/30 text-red-500" : "hover:bg-destructive/5 hover:border-destructive/30 text-muted-foreground hover:text-destructive"}`}
+              >
+                <Heart className={`w-4 h-4 ${event && isWishlisted(event.id) ? "fill-red-500" : ""}`} />
               </button>
             </div>
           </div>
