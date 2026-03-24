@@ -34,6 +34,7 @@ const ScannerPage = lazy(() => import("./pages/dashboard/ScannerPage"));
 const AttendeeList = lazy(() => import("./pages/dashboard/AttendeeList"));
 const AdminManageRoles = lazy(() => import("./pages/dashboard/AdminManageRoles"));
 const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperManagement"));
+const OrdersList = lazy(() => import("./pages/dashboard/OrdersList"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,6 +79,7 @@ const AnimatedRoutes = () => {
             <Route path="events/edit/:id" element={<EditEvent />} />
             <Route path="scanner" element={<ScannerPage />} />
             <Route path="events/:id/attendees" element={<AttendeeList />} />
+            <Route path="events/:id/orders" element={<OrdersList />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="gate-keepers" element={<GateKeeperManagement />} />
             <Route path="admin/roles" element={
