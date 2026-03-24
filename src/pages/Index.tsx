@@ -179,9 +179,14 @@ const Index = () => {
                   <p className="text-white/60 text-sm md:text-base mb-6 max-w-md mx-auto">
                     Kelola event, jual tiket, dan pantau analytics dalam satu platform.
                   </p>
-                  <Link to="/dashboard" className="inline-flex items-center px-7 py-3.5 rounded-xl bg-gradient-to-r from-accent to-accent/90 text-accent-foreground text-sm font-semibold hover:opacity-90 transition-all shadow-lg shadow-accent/30 active:scale-95">
-                    Mulai Sekarang — Gratis
-                  </Link>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <Link to="/merchant/login" className="inline-flex items-center px-7 py-3.5 rounded-xl bg-gradient-to-r from-accent to-accent/90 text-accent-foreground text-sm font-semibold hover:opacity-90 transition-all shadow-lg shadow-accent/30 active:scale-95">
+                      Masuk sebagai Merchant
+                    </Link>
+                    <Link to="/merchant/register" className="inline-flex items-center px-7 py-3.5 rounded-xl bg-white/10 text-white text-sm font-semibold hover:bg-white/20 transition-all border border-white/20 backdrop-blur-sm active:scale-95">
+                      Daftar Merchant — Gratis
+                    </Link>
+                  </div>
                 </div>
               </motion.div>
             </div>

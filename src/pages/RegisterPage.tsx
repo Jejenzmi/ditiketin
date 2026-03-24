@@ -54,6 +54,7 @@ const RegisterPage = () => {
   const [address, setAddress] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const navigate = useNavigate();
 
   const { provinces, loading: provLoading } = useProvinces();

@@ -43,6 +43,7 @@ const MerchantRegisterPage = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
 
   // Step 1: PIC info
   const [picName, setPicName] = useState("");
