@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2, ClipboardList } from "lucide-react";
+import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2, ClipboardList, FileCheck } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -27,6 +27,9 @@ const DashboardLayout = () => {
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    ...(isMerchant ? [
+      { label: "Status Pendaftaran", path: "/dashboard/merchant-status", icon: FileCheck },
+    ] : []),
     ...(isMerchant || isSuperadmin ? [
       { label: "Event Saya", path: "/dashboard/events", icon: List },
       { label: "Buat Event", path: "/dashboard/events/create", icon: CalendarPlus },

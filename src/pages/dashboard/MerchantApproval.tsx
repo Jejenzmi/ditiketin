@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock, Eye, ExternalLink, Image } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Search, Building2, User, Phone, FileText, CreditCard, Clock, Eye, ExternalLink, Image, Download } from "lucide-react";
 import { motion } from "framer-motion";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 import { formatDateShort } from "@/lib/events";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -23,6 +25,7 @@ const MerchantApproval = () => {
   const [previewLabel, setPreviewLabel] = useState("");
   const [approveTarget, setApproveTarget] = useState<any>(null);
   const [rejectConfirmTarget, setRejectConfirmTarget] = useState<any>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const { data: applications, isLoading } = useQuery({
     queryKey: ["merchant-applications"],
@@ -93,6 +96,36 @@ const MerchantApproval = () => {
     setRejectReason("");
     toast.success("Pendaftaran merchant ditolak.");
     queryClient.invalidateQueries({ queryKey: ["merchant-applications"] });
+  };
+
+  const handleDownloadDocs = async (app: any) => {
+    const files: { url: string; name: string }[] = [];
+    if (app.ktp_file_url) files.push({ url: app.ktp_file_url, name: `KTP_${app.pic_name}${getExt(app.ktp_file_url)}` });
+    if (app.npwp_file_url) files.push({ url: app.npwp_file_url, name: `NPWP_${app.pic_name}${getExt(app.npwp_file_url)}` });
+    if (files.length === 0) { toast.error("Tidak ada dokumen untuk diunduh"); return; }
+
+    setDownloadingId(app.id);
+    try {
+      const zip = new JSZip();
+      for (const file of files) {
+        const response = await fetch(file.url);
+        const blob = await response.blob();
+        zip.file(file.name, blob);
+      }
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, `Dokumen_${app.company_name.replace(/\s+/g, "_")}.zip`);
+      toast.success("Dokumen berhasil diunduh!");
+    } catch (err) {
+      console.error("ZIP download error:", err);
+      toast.error("Gagal mengunduh dokumen");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const getExt = (url: string) => {
+    const match = url.match(/\.(pdf|png|jpg|jpeg)(\?|$)/i);
+    return match ? `.${match[1]}` : ".bin";
   };
 
   const statusBadge = (status: string) => {
@@ -176,6 +209,16 @@ const MerchantApproval = () => {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
                       >
                         <Image className="w-3.5 h-3.5" /> Lihat NPWP
+                      </button>
+                    )}
+                    {(app.ktp_file_url || app.npwp_file_url) && (
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadDocs(app)}
+                        disabled={downloadingId === app.id}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-foreground text-xs font-medium hover:bg-muted/80 transition-colors"
+                      >
+                        {downloadingId === app.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Download ZIP
                       </button>
                     )}
                   </div>
