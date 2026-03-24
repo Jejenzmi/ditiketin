@@ -217,6 +217,13 @@ const CreateEvent = () => {
                 <option value="published">Published</option>
               </select>
             </div>
+            <div>
+              <Label className="text-sm text-foreground font-medium">Fee Platform (%)</Label>
+              <Input type="number" step="0.01" min="0" max="100" value={form.platform_fee_percent} onChange={(e) => updateField("platform_fee_percent", Number(e.target.value))} className="mt-1.5 h-11 rounded-xl" />
+              {form.platform_fee_percent !== 3 && (
+                <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>
+              )}
+            </div>
           </div>
         </div>
 

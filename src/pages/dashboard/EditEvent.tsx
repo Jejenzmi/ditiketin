@@ -168,6 +168,19 @@ const EditEvent = () => {
                 <option value="published">Published</option>
               </select>
             </div>
+            <div>
+              <Label className="text-sm text-foreground font-medium">Fee Platform (%)</Label>
+              <Input type="number" step="0.01" min="0" max="100" value={form.platform_fee_percent} onChange={(e) => updateField("platform_fee_percent", Number(e.target.value))} className="mt-1.5 h-11 rounded-xl" />
+              {form.fee_status === "pending_approval" && (
+                <p className="text-xs text-primary mt-1">⏳ Menunggu persetujuan superadmin</p>
+              )}
+              {form.fee_status === "rejected" && (
+                <p className="text-xs text-destructive mt-1">❌ Fee ditolak, gunakan default 3%</p>
+              )}
+              {form.platform_fee_percent !== 3 && form.fee_status !== "pending_approval" && (
+                <p className="text-xs text-primary mt-1">Fee non-default akan memerlukan persetujuan superadmin</p>
+              )}
+            </div>
           </div>
         </div>
 
