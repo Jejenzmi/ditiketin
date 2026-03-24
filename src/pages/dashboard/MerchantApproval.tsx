@@ -236,6 +236,25 @@ const MerchantApproval = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={!!approveTarget}
+        onOpenChange={(open) => { if (!open) setApproveTarget(null); }}
+        title="Approve Merchant?"
+        description={`Merchant "${approveTarget?.company_name}" akan disetujui dan mendapat akses dashboard.`}
+        confirmLabel="Ya, Approve"
+        onConfirm={() => handleApprove(approveTarget)}
+      />
+
+      <ConfirmDialog
+        open={!!rejectConfirmTarget}
+        onOpenChange={(open) => { if (!open) setRejectConfirmTarget(null); }}
+        title="Tolak Merchant?"
+        description={`Pendaftaran merchant "${rejectConfirmTarget?.company_name}" akan ditolak.${rejectReason ? ` Alasan: ${rejectReason}` : ""}`}
+        confirmLabel="Ya, Tolak"
+        variant="destructive"
+        onConfirm={() => handleReject(rejectConfirmTarget)}
+      />
     </div>
   );
 };
