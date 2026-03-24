@@ -1,14 +1,27 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Loader2 } from "lucide-react";
-import sitiketAvatar from "@/assets/sitiket-avatar.png";
+import { X, Send, Loader2, Settings } from "lucide-react";
+import avatarHijab from "@/assets/sitiket-avatar.png";
+import avatarFemale from "@/assets/sitiket-avatar-female.png";
+import avatarMale from "@/assets/sitiket-avatar-male.png";
 
 type Message = { role: "user" | "assistant"; content: string };
+type AvatarKey = "hijab" | "female" | "male";
+
+const AVATARS: Record<AvatarKey, { src: string; label: string }> = {
+  hijab: { src: avatarHijab, label: "Berhijab" },
+  female: { src: avatarFemale, label: "Tidak Berhijab" },
+  male: { src: avatarMale, label: "Laki-Laki" },
+};
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sitiket-chat`;
 
 const SitiketChat = () => {
   const [open, setOpen] = useState(false);
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [avatarKey, setAvatarKey] = useState<AvatarKey>(() => {
+    return (localStorage.getItem("sitiket-avatar") as AvatarKey) || "hijab";
+  });
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Hai! 👋 Aku Sitiket, asisten virtual Ditiketin. Ada yang bisa aku bantu?" },
   ]);
@@ -16,9 +29,17 @@ const SitiketChat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const avatar = AVATARS[avatarKey].src;
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
+
+  const selectAvatar = (key: AvatarKey) => {
+    setAvatarKey(key);
+    localStorage.setItem("sitiket-avatar", key);
+    setShowAvatarPicker(false);
+  };
 
   const sendMessage = useCallback(async () => {
     const text = input.trim();
@@ -109,7 +130,7 @@ const SitiketChat = () => {
             onClick={() => setOpen(true)}
             className="fixed bottom-20 md:bottom-6 right-4 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/30 flex items-center justify-center hover:scale-105 transition-transform active:scale-95"
           >
-            <img src={sitiketAvatar} alt="Sitiket" className="w-10 h-10 rounded-full object-cover" width={40} height={40} />
+            <img src={avatar} alt="Sitiket" className="w-10 h-10 rounded-full object-cover" width={40} height={40} />
           </motion.button>
         )}
       </AnimatePresence>
@@ -126,22 +147,68 @@ const SitiketChat = () => {
           >
             {/* Header */}
             <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-primary to-accent text-primary-foreground shrink-0">
-              <img src={sitiketAvatar} alt="Sitiket" className="w-9 h-9 rounded-full border-2 border-white/30 object-cover" width={36} height={36} />
+              <img src={avatar} alt="Sitiket" className="w-9 h-9 rounded-full border-2 border-white/30 object-cover" width={36} height={36} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold">Sitiket</p>
                 <p className="text-[10px] opacity-80">Asisten Virtual Ditiketin</p>
               </div>
+              <button
+                onClick={() => setShowAvatarPicker(!showAvatarPicker)}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
+                title="Ganti avatar"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
               <button onClick={() => setOpen(false)} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            {/* Avatar picker */}
+            <AnimatePresence>
+              {showAvatarPicker && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden border-b border-border bg-muted/50"
+                >
+                  <div className="p-3">
+                    <p className="text-xs text-muted-foreground mb-2 font-medium">Pilih tampilan Sitiket:</p>
+                    <div className="flex gap-3 justify-center">
+                      {(Object.keys(AVATARS) as AvatarKey[]).map((key) => (
+                        <button
+                          key={key}
+                          onClick={() => selectAvatar(key)}
+                          className={`flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all ${
+                            avatarKey === key
+                              ? "bg-primary/10 ring-2 ring-primary/40"
+                              : "hover:bg-muted"
+                          }`}
+                        >
+                          <img
+                            src={AVATARS[key].src}
+                            alt={AVATARS[key].label}
+                            className="w-12 h-12 rounded-full object-cover"
+                            width={48}
+                            height={48}
+                            loading="lazy"
+                          />
+                          <span className="text-[10px] font-medium text-foreground">{AVATARS[key].label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Messages */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-3">
               {messages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} gap-2`}>
                   {msg.role === "assistant" && (
-                    <img src={sitiketAvatar} alt="" className="w-7 h-7 rounded-full shrink-0 mt-1 object-cover" width={28} height={28} loading="lazy" />
+                    <img src={avatar} alt="" className="w-7 h-7 rounded-full shrink-0 mt-1 object-cover" width={28} height={28} loading="lazy" />
                   )}
                   <div
                     className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
@@ -156,7 +223,7 @@ const SitiketChat = () => {
               ))}
               {isLoading && assistantNotStarted(messages) && (
                 <div className="flex gap-2">
-                  <img src={sitiketAvatar} alt="" className="w-7 h-7 rounded-full shrink-0 mt-1 object-cover" width={28} height={28} loading="lazy" />
+                  <img src={avatar} alt="" className="w-7 h-7 rounded-full shrink-0 mt-1 object-cover" width={28} height={28} loading="lazy" />
                   <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
                     <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                   </div>
