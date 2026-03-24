@@ -28,6 +28,7 @@ const GatekeeperPage = lazy(() => import("./pages/GatekeeperPage"));
 const OrderStatusPage = lazy(() => import("./pages/OrderStatusPage"));
 const MerchantLoginPage = lazy(() => import("./pages/MerchantLoginPage"));
 const MerchantRegisterPage = lazy(() => import("./pages/MerchantRegisterPage"));
+const MerchantStatusPage = lazy(() => import("./pages/MerchantStatusPage"));
 const DashboardLayout = lazy(() => import("./pages/dashboard/DashboardLayout"));
 const DashboardHome = lazy(() => import("./pages/dashboard/DashboardHome"));
 const EventsList = lazy(() => import("./pages/dashboard/EventsList"));
@@ -77,6 +78,7 @@ const AnimatedRoutes = () => {
           <Route path="/order/status" element={<OrderStatusPage />} />
           <Route path="/merchant/login" element={<MerchantLoginPage />} />
           <Route path="/merchant/register" element={<MerchantRegisterPage />} />
+          <Route path="/merchant/status" element={<MerchantStatusPage />} />
           <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccess /></ProtectedRoute>} />
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={["merchant", "superadmin"]}>

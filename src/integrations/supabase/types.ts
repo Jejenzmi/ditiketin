@@ -143,7 +143,9 @@ export type Database = {
           company_name: string
           created_at: string
           id: string
+          ktp_file_url: string | null
           ktp_number: string
+          npwp_file_url: string | null
           npwp_number: string | null
           pic_email: string
           pic_name: string
@@ -159,7 +161,9 @@ export type Database = {
           company_name: string
           created_at?: string
           id?: string
+          ktp_file_url?: string | null
           ktp_number: string
+          npwp_file_url?: string | null
           npwp_number?: string | null
           pic_email: string
           pic_name: string
@@ -175,7 +179,9 @@ export type Database = {
           company_name?: string
           created_at?: string
           id?: string
+          ktp_file_url?: string | null
           ktp_number?: string
+          npwp_file_url?: string | null
           npwp_number?: string | null
           pic_email?: string
           pic_name?: string
@@ -488,6 +494,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_merchant_status: {
+        Args: { p_email: string }
+        Returns: {
+          company_name: string
+          created_at: string
+          pic_name: string
+          rejection_reason: string
+          status: string
+        }[]
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]

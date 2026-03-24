@@ -9,6 +9,7 @@ import { Loader2, Mail, Lock, ArrowRight, ArrowLeft, Building2, User, Phone, Fil
 import { motion } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
 import { useProvinces, useRegencies, useDistricts, useVillages } from "@/hooks/useRegions";
+import DocumentUpload from "@/components/merchant/DocumentUpload";
 import logoImg from "@/assets/logo-ditiketin.png";
 
 const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled, required }: {
@@ -62,6 +63,10 @@ const MerchantRegisterPage = () => {
   const [villageId, setVillageId] = useState("");
   const [villageName, setVillageName] = useState("");
   const [companyAddress, setCompanyAddress] = useState("");
+
+  // Step 2b: Document uploads
+  const [ktpFile, setKtpFile] = useState<File | null>(null);
+  const [npwpFile, setNpwpFile] = useState<File | null>(null);
 
   // Step 3: Password
   const [password, setPassword] = useState("");
@@ -123,7 +128,30 @@ const MerchantRegisterPage = () => {
     if (error) { setLoading(false); toast.error(error.message); return; }
 
     if (data.user) {
-      // 2. Update profile
+      // 2. Upload documents if provided
+      let ktpUrl: string | null = null;
+      let npwpUrl: string | null = null;
+
+      if (ktpFile) {
+        const ext = ktpFile.name.split(".").pop();
+        const path = `${data.user.id}/ktp/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("merchant-documents").upload(path, ktpFile);
+        if (!upErr) {
+          const { data: urlData } = supabase.storage.from("merchant-documents").getPublicUrl(path);
+          ktpUrl = urlData.publicUrl;
+        }
+      }
+      if (npwpFile) {
+        const ext = npwpFile.name.split(".").pop();
+        const path = `${data.user.id}/npwp/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("merchant-documents").upload(path, npwpFile);
+        if (!upErr) {
+          const { data: urlData } = supabase.storage.from("merchant-documents").getPublicUrl(path);
+          npwpUrl = urlData.publicUrl;
+        }
+      }
+
+      // 3. Update profile
       const fullAddr = `${companyAddress}, ${villageName}, ${districtName}, ${regencyName}, ${provinceName}`.replace(/, ,/g, ",").replace(/^, |, $/g, "");
       await supabase.from("profiles").update({
         phone,
@@ -131,7 +159,7 @@ const MerchantRegisterPage = () => {
         province: provinceName,
       }).eq("user_id", data.user.id);
 
-      // 3. Create merchant application
+      // 4. Create merchant application
       await supabase.from("merchant_applications").insert({
         user_id: data.user.id,
         company_name: companyName,
@@ -142,6 +170,8 @@ const MerchantRegisterPage = () => {
         pic_phone: phone,
         pic_email: email,
         business_type: businessType || null,
+        ktp_file_url: ktpUrl,
+        npwp_file_url: npwpUrl,
         status: "pending",
       } as any);
 
@@ -216,9 +246,9 @@ const MerchantRegisterPage = () => {
                       Lanjutkan <ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
-                  <div className="mt-4 pt-4 border-t border-border text-center text-sm">
-                    <span className="text-muted-foreground">Sudah terdaftar? </span>
-                    <Link to="/merchant/login" className="text-accent font-semibold hover:underline">Login Merchant</Link>
+                  <div className="mt-4 pt-4 border-t border-border text-center text-sm space-y-1">
+                    <div><span className="text-muted-foreground">Sudah terdaftar? </span><Link to="/merchant/login" className="text-accent font-semibold hover:underline">Login Merchant</Link></div>
+                    <div><Link to="/merchant/status" className="text-muted-foreground hover:text-primary transition-colors text-xs">Cek status pendaftaran →</Link></div>
                   </div>
                 </div>
               )}
@@ -278,6 +308,12 @@ const MerchantRegisterPage = () => {
                         <textarea value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} placeholder="Alamat lengkap kantor/perusahaan" rows={2}
                           className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-muted/50 border border-border text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none" />
                       </div>
+                    </div>
+
+                    <div className="border-t border-border/50 pt-3 space-y-3">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Upload Dokumen</p>
+                      <DocumentUpload label="Foto KTP (PIC)" value={ktpFile} onChange={setKtpFile} />
+                      <DocumentUpload label="Foto NPWP (opsional)" value={npwpFile} onChange={setNpwpFile} />
                     </div>
 
                     <Button onClick={handleStep2} className="w-full h-11 rounded-xl font-semibold text-sm gap-2 bg-gradient-to-r from-accent to-accent/90 shadow-md shadow-accent/20 active:scale-[0.98]">
