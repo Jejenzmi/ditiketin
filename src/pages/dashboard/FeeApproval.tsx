@@ -117,7 +117,7 @@ const FeeApproval = () => {
               <div className="flex gap-2 shrink-0">
                 <Button
                   size="sm"
-                  onClick={() => handleApprove(event.id)}
+                  onClick={() => handleApprove(event)}
                   disabled={processingId === event.id}
                   className="rounded-xl bg-available text-white hover:bg-available/90 gap-1.5"
                 >
