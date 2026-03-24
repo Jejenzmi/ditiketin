@@ -20,6 +20,9 @@ const categoryIcons: Record<string, string> = {
 const Index = () => {
   const { data: allEvents, isLoading } = useEvents();
   const { data: featuredEvents } = useFeaturedEvents();
+  const { user } = useAuth();
+  const { data: recentlyViewed } = useRecentlyViewed(4);
+  const { data: recommended } = useRecommendedEvents(4);
   const [activeCategory, setActiveCategory] = useState("semua");
 
   const filteredEvents = useMemo(() => {
