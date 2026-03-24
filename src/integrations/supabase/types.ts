@@ -95,6 +95,41 @@ export type Database = {
         }
         Relationships: []
       }
+      gate_keepers: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          merchant_id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          merchant_id: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          merchant_id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gate_keepers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
