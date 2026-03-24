@@ -192,7 +192,7 @@ const MerchantApproval = () => {
                         <Input value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder="Masukkan alasan..." className="h-9 rounded-xl text-sm" />
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline" onClick={() => { setRejectingId(null); setRejectReason(""); }} className="rounded-xl text-xs">Batal</Button>
-                          <Button size="sm" onClick={() => handleReject(app)} disabled={processingId === app.id} className="rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs gap-1">
+                          <Button size="sm" onClick={() => setRejectConfirmTarget(app)} disabled={processingId === app.id} className="rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs gap-1">
                             {processingId === app.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />} Konfirmasi Tolak
                           </Button>
                         </div>
