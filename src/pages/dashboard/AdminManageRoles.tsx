@@ -5,6 +5,7 @@ import { Search, Shield, ShieldCheck, Users, Store, UserCheck, Loader2 } from "l
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface UserWithRole {
   user_id: string;

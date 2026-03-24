@@ -141,6 +141,23 @@ const FeeApproval = () => {
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={!!approveTarget}
+        onOpenChange={(open) => { if (!open) setApproveTarget(null); }}
+        title="Approve Fee?"
+        description={`Fee platform ${approveTarget?.platform_fee_percent}% untuk event "${approveTarget?.title}" akan disetujui.`}
+        confirmLabel="Ya, Approve"
+        onConfirm={() => handleApprove(approveTarget)}
+      />
+      <ConfirmDialog
+        open={!!rejectTarget}
+        onOpenChange={(open) => { if (!open) setRejectTarget(null); }}
+        title="Tolak Fee?"
+        description={`Fee platform ${rejectTarget?.platform_fee_percent}% untuk event "${rejectTarget?.title}" akan ditolak dan dikembalikan ke default 3%.`}
+        confirmLabel="Ya, Tolak"
+        variant="destructive"
+        onConfirm={() => handleReject(rejectTarget)}
+      />
     </div>
   );
 };
