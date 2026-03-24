@@ -8,6 +8,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { AnimatePresence } from "framer-motion";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 // Critical path — loaded eagerly
 import Index from "./pages/Index";
@@ -31,12 +32,14 @@ const EditEvent = lazy(() => import("./pages/dashboard/EditEvent"));
 const Analytics = lazy(() => import("./pages/dashboard/Analytics"));
 const ScannerPage = lazy(() => import("./pages/dashboard/ScannerPage"));
 const AttendeeList = lazy(() => import("./pages/dashboard/AttendeeList"));
+const AdminManageRoles = lazy(() => import("./pages/dashboard/AdminManageRoles"));
+const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperManagement"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 min
-      gcTime: 10 * 60 * 1000, // 10 min
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
     },
   },
 });
@@ -61,10 +64,14 @@ const AnimatedRoutes = () => {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/checkout/success" element={<CheckoutSuccess />} />
-          <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+          <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccess /></ProtectedRoute>} />
+          <Route path="/dashboard" element={
+            <ProtectedRoute allowedRoles={["merchant", "superadmin"]}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }>
             <Route index element={<DashboardHome />} />
             <Route path="events" element={<EventsList />} />
             <Route path="events/create" element={<CreateEvent />} />
@@ -72,6 +79,12 @@ const AnimatedRoutes = () => {
             <Route path="scanner" element={<ScannerPage />} />
             <Route path="events/:id/attendees" element={<AttendeeList />} />
             <Route path="analytics" element={<Analytics />} />
+            <Route path="gate-keepers" element={<GateKeeperManagement />} />
+            <Route path="admin/roles" element={
+              <ProtectedRoute allowedRoles={["superadmin"]}>
+                <AdminManageRoles />
+              </ProtectedRoute>
+            } />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
