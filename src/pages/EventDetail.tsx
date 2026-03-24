@@ -19,6 +19,12 @@ const EventDetail = () => {
   const [showTicketSheet, setShowTicketSheet] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const trackView = useTrackView(event?.id);
+  const { isWishlisted, toggleWishlist } = useWishlist();
+
+  useEffect(() => {
+    if (event?.id) trackView.mutate();
+  }, [event?.id]);
 
   const updateQty = (catId: string, delta: number) => {
     setQuantities((prev) => {

@@ -136,6 +136,7 @@ const App = () => (
           <BrowserRouter>
             <AnimatedRoutes />
             <MobileBottomNav />
+            <SitiketChat />
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
