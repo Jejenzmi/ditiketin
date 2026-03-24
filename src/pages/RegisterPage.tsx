@@ -11,12 +11,12 @@ import PageTransition from "@/components/PageTransition";
 import { useProvinces, useRegencies, useDistricts, useVillages } from "@/hooks/useRegions";
 import logoImg from "@/assets/logo-ditiketin.png";
 
-const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled }: {
+const SelectField = ({ label, value, onChange, options, loading, placeholder, disabled, required }: {
   label: string; value: string; onChange: (v: string) => void;
-  options: { id: string; name: string }[]; loading?: boolean; placeholder: string; disabled?: boolean;
+  options: { id: string; name: string }[]; loading?: boolean; placeholder: string; disabled?: boolean; required?: boolean;
 }) => (
   <div className="space-y-1.5">
-    <Label className="text-sm font-medium text-foreground">{label}</Label>
+    <Label className="text-sm font-medium text-foreground">{label}{required && <span className="text-destructive ml-0.5">*</span>}</Label>
     <div className="relative">
       <select
         value={value}
