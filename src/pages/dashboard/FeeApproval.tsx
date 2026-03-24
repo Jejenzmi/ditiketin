@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Loader2, CheckCircle2, XCircle, Percent, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDateShort } from "@/lib/events";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const FeeApproval = () => {
   const { user, role } = useAuth();
