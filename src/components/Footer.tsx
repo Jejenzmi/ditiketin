@@ -12,16 +12,16 @@ const Footer = () => {
               <img src={logoImg} alt="Ditiketin" className="h-7" />
             </div>
             <p className="text-sm text-navbar-foreground/60 leading-relaxed max-w-xs">
-              Platform tiket event dan atraksi terpercaya di Indonesia. Beli tiket mudah, aman, dan cepat.
+              PT Zen Multimedia Indonesia — Platform tiket event dan atraksi terpercaya di Indonesia.
             </p>
           </div>
 
           <div>
             <h4 className="font-semibold mb-4 text-sm">Perusahaan</h4>
             <ul className="space-y-2.5 text-sm text-navbar-foreground/60">
-              <li><Link to="/" className="hover:text-primary transition-colors">Tentang Kami</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Karir</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Blog</Link></li>
+              <li><Link to="/about" className="hover:text-primary transition-colors">Tentang Kami</Link></li>
+              <li><Link to="/career" className="hover:text-primary transition-colors">Karir</Link></li>
+              <li><Link to="/blog" className="hover:text-primary transition-colors">Blog</Link></li>
             </ul>
           </div>
 
@@ -29,7 +29,7 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-sm">Bantuan</h4>
             <ul className="space-y-2.5 text-sm text-navbar-foreground/60">
               <li><Link to="/faq" className="hover:text-primary transition-colors">FAQ</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Hubungi Kami</Link></li>
+              <li><Link to="/contact" className="hover:text-primary transition-colors">Hubungi Kami</Link></li>
               <li><Link to="/terms" className="hover:text-primary transition-colors">Syarat & Ketentuan</Link></li>
             </ul>
           </div>
@@ -38,14 +38,14 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-sm">Event Organizer</h4>
             <ul className="space-y-2.5 text-sm text-navbar-foreground/60">
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">Buat Event</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Harga</Link></li>
-              <li><Link to="/" className="hover:text-primary transition-colors">Panduan EO</Link></li>
+              <li><Link to="/pricing" className="hover:text-primary transition-colors">Harga</Link></li>
+              <li><Link to="/guide" className="hover:text-primary transition-colors">Panduan EO</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-navbar-foreground/10 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-navbar-foreground/40">&copy; 2026 Ditiketin. Semua hak dilindungi.</p>
+          <p className="text-xs text-navbar-foreground/40">&copy; 2026 PT Zen Multimedia Indonesia. Semua hak dilindungi.</p>
           <div className="flex gap-4 text-xs text-navbar-foreground/40">
             <Link to="/privacy-policy" className="hover:text-navbar-foreground/60 transition-colors">Kebijakan Privasi</Link>
             <Link to="/terms" className="hover:text-navbar-foreground/60 transition-colors">Syarat Penggunaan</Link>
