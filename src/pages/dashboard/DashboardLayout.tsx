@@ -1,9 +1,11 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2, ClipboardList, FileCheck, Mail } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const DashboardLayout = () => {
   const { user, loading, role, signOut } = useAuth();
@@ -11,6 +13,32 @@ const DashboardLayout = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+
+  const isSuperadmin = role === "superadmin";
+  const isMerchant = role === "merchant";
+
+  // Realtime notification for new contact messages (superadmin only)
+  useEffect(() => {
+    if (!isSuperadmin) return;
+    const channel = supabase
+      .channel('contact-notifications')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'contact_messages' },
+        (payload) => {
+          const msg = payload.new as { name: string; email: string };
+          toast.info(`Pesan baru dari ${msg.name}`, {
+            description: msg.email,
+            action: {
+              label: "Lihat",
+              onClick: () => navigate("/dashboard/admin/inbox"),
+            },
+          });
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [isSuperadmin, navigate]);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -21,9 +49,6 @@ const DashboardLayout = () => {
     </div>
   );
   if (!user) return null;
-
-  const isSuperadmin = role === "superadmin";
-  const isMerchant = role === "merchant";
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
