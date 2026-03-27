@@ -50,6 +50,28 @@ const DashboardLayout = () => {
   );
   if (!user) return null;
 
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!isSuperadmin) return;
+    const fetchUnread = async () => {
+      const { count } = await supabase
+        .from("contact_messages")
+        .select("*", { count: "exact", head: true })
+        .eq("is_read", false);
+      setUnreadCount(count || 0);
+    };
+    fetchUnread();
+
+    const channel = supabase
+      .channel('unread-count')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, () => {
+        fetchUnread();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [isSuperadmin]);
+
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     ...(isMerchant ? [
@@ -66,7 +88,7 @@ const DashboardLayout = () => {
       { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
       { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
       { label: "Merchant", path: "/dashboard/admin/merchants", icon: Building2 },
-      { label: "Pesan Masuk", path: "/dashboard/admin/inbox", icon: Mail },
+      { label: "Pesan Masuk", path: "/dashboard/admin/inbox", icon: Mail, badge: unreadCount },
     ] : []),
   ];
 
