@@ -54,6 +54,7 @@ const GateKeeperManagement = lazy(() => import("./pages/dashboard/GateKeeperMana
 const OrdersList = lazy(() => import("./pages/dashboard/OrdersList"));
 const FeeApproval = lazy(() => import("./pages/dashboard/FeeApproval"));
 const MerchantApproval = lazy(() => import("./pages/dashboard/MerchantApproval"));
+const ContactInbox = lazy(() => import("./pages/dashboard/ContactInbox"));
 const MerchantStatusDashboard = lazy(() => import("./pages/dashboard/MerchantStatusDashboard"));
 
 const queryClient = new QueryClient({
