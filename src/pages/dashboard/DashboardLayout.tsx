@@ -27,6 +27,29 @@ const DashboardLayout = () => {
   const isSuperadmin = role === "superadmin";
   const isMerchant = role === "merchant";
 
+  // Realtime notification for new contact messages (superadmin only)
+  useEffect(() => {
+    if (!isSuperadmin) return;
+    const channel = supabase
+      .channel('contact-notifications')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'contact_messages' },
+        (payload) => {
+          const msg = payload.new as { name: string; email: string };
+          toast.info(`Pesan baru dari ${msg.name}`, {
+            description: msg.email,
+            action: {
+              label: "Lihat",
+              onClick: () => navigate("/dashboard/admin/inbox"),
+            },
+          });
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [isSuperadmin, navigate]);
+
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     ...(isMerchant ? [
