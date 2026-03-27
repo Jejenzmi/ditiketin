@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import logoImg from "@/assets/logo-ditiketin.png";
+import pseBadge from "@/assets/pse-badge.jpeg";
 
 const Footer = () => {
   return (
@@ -44,12 +45,21 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-navbar-foreground/10 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-navbar-foreground/40">&copy; 2026 PT Zen Multimedia Indonesia. Semua hak dilindungi.</p>
-          <div className="flex gap-4 text-xs text-navbar-foreground/40">
-            <Link to="/privacy-policy" className="hover:text-navbar-foreground/60 transition-colors">Kebijakan Privasi</Link>
-            <Link to="/terms" className="hover:text-navbar-foreground/60 transition-colors">Syarat Penggunaan</Link>
+        <div className="mt-8 pt-6 border-t border-navbar-foreground/10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
+            <div className="flex items-center gap-3">
+              <img src={pseBadge} alt="Terdaftar PSE Kominfo" className="h-10 rounded-lg" />
+              <div className="text-[10px] text-navbar-foreground/50 leading-tight">
+                <p className="font-semibold text-navbar-foreground/70">Terdaftar PSE Komdigi</p>
+                <p>001294.10/DJAI.PSE/03/2026</p>
+              </div>
+            </div>
+            <div className="flex gap-4 text-xs text-navbar-foreground/40">
+              <Link to="/privacy-policy" className="hover:text-navbar-foreground/60 transition-colors">Kebijakan Privasi</Link>
+              <Link to="/terms" className="hover:text-navbar-foreground/60 transition-colors">Syarat Penggunaan</Link>
+            </div>
           </div>
+          <p className="text-xs text-navbar-foreground/40 text-center">&copy; 2026 PT Zen Multimedia Indonesia. Semua hak dilindungi.</p>
         </div>
       </div>
     </footer>
