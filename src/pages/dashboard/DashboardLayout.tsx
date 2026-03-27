@@ -14,16 +14,6 @@ const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
-  if (loading) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <span className="text-muted-foreground text-sm">Memuat...</span>
-      </div>
-    </div>
-  );
-  if (!user) return null;
-
   const isSuperadmin = role === "superadmin";
   const isMerchant = role === "merchant";
 
@@ -49,6 +39,16 @@ const DashboardLayout = () => {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [isSuperadmin, navigate]);
+
+  if (loading) return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="text-muted-foreground text-sm">Memuat...</span>
+      </div>
+    </div>
+  );
+  if (!user) return null;
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
