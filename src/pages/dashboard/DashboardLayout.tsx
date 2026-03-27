@@ -13,6 +13,7 @@ const DashboardLayout = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const isSuperadmin = role === "superadmin";
   const isMerchant = role === "merchant";
@@ -40,6 +41,45 @@ const DashboardLayout = () => {
     return () => { supabase.removeChannel(channel); };
   }, [isSuperadmin, navigate]);
 
+  // Fetch & subscribe unread count
+  useEffect(() => {
+    if (!isSuperadmin) return;
+    const fetchUnread = async () => {
+      const { count } = await supabase
+        .from("contact_messages")
+        .select("*", { count: "exact", head: true })
+        .eq("is_read", false);
+      setUnreadCount(count || 0);
+    };
+    fetchUnread();
+    const channel = supabase
+      .channel('unread-count')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, () => {
+        fetchUnread();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [isSuperadmin]);
+  // Fetch & subscribe unread count
+  useEffect(() => {
+    if (!isSuperadmin) return;
+    const fetchUnread = async () => {
+      const { count } = await supabase
+        .from("contact_messages")
+        .select("*", { count: "exact", head: true })
+        .eq("is_read", false);
+      setUnreadCount(count || 0);
+    };
+    fetchUnread();
+    const channel = supabase
+      .channel('unread-count')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, () => {
+        fetchUnread();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [isSuperadmin]);
+
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
@@ -66,7 +106,7 @@ const DashboardLayout = () => {
       { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
       { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
       { label: "Merchant", path: "/dashboard/admin/merchants", icon: Building2 },
-      { label: "Pesan Masuk", path: "/dashboard/admin/inbox", icon: Mail },
+      { label: "Pesan Masuk", path: "/dashboard/admin/inbox", icon: Mail, badge: unreadCount },
     ] : []),
   ];
 
@@ -114,6 +154,11 @@ const DashboardLayout = () => {
               )}
               <item.icon className="w-4 h-4 shrink-0" />
               {item.label}
+              {item.badge && item.badge > 0 && (
+                <span className="ml-auto text-[10px] font-bold bg-destructive text-destructive-foreground rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                  {item.badge > 99 ? "99+" : item.badge}
+                </span>
+              )}
             </Link>
           );
         })}
