@@ -1,9 +1,11 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { LayoutDashboard, CalendarPlus, List, BarChart3, LogOut, Menu, X, ChevronLeft, ScanLine, Sparkles, ShieldCheck, Users, Percent, Building2, ClipboardList, FileCheck, Mail } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const DashboardLayout = () => {
   const { user, loading, role, signOut } = useAuth();
