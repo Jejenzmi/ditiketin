@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import logoImg from "@/assets/logo-ditiketin.png";
+import pseBadge from "@/assets/pse-badge.jpeg";
 
 const Footer = () => {
   return (
