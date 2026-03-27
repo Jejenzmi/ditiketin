@@ -154,6 +154,11 @@ const DashboardLayout = () => {
               )}
               <item.icon className="w-4 h-4 shrink-0" />
               {item.label}
+              {item.badge && item.badge > 0 && (
+                <span className="ml-auto text-[10px] font-bold bg-destructive text-destructive-foreground rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                  {item.badge > 99 ? "99+" : item.badge}
+                </span>
+              )}
             </Link>
           );
         })}
