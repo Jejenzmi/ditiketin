@@ -60,17 +60,7 @@ const DashboardLayout = () => {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [isSuperadmin]);
-
-  if (loading) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <span className="text-muted-foreground text-sm">Memuat...</span>
-      </div>
-    </div>
-  );
-  if (!user) return null;
-
+  // Fetch & subscribe unread count
   useEffect(() => {
     if (!isSuperadmin) return;
     const fetchUnread = async () => {
@@ -81,7 +71,6 @@ const DashboardLayout = () => {
       setUnreadCount(count || 0);
     };
     fetchUnread();
-
     const channel = supabase
       .channel('unread-count')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, () => {
@@ -90,6 +79,16 @@ const DashboardLayout = () => {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [isSuperadmin]);
+
+  if (loading) return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="text-muted-foreground text-sm">Memuat...</span>
+      </div>
+    </div>
+  );
+  if (!user) return null;
 
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
