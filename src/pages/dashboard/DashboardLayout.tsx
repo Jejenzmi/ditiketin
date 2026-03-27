@@ -41,6 +41,7 @@ const DashboardLayout = () => {
       { label: "Kelola Role", path: "/dashboard/admin/roles", icon: ShieldCheck },
       { label: "Fee Approval", path: "/dashboard/admin/fee-approval", icon: Percent },
       { label: "Merchant", path: "/dashboard/admin/merchants", icon: Building2 },
+      { label: "Pesan Masuk", path: "/dashboard/admin/inbox", icon: Mail },
     ] : []),
   ];
 
