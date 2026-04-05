@@ -60,25 +60,6 @@ const DashboardLayout = () => {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [isSuperadmin]);
-  // Fetch & subscribe unread count
-  useEffect(() => {
-    if (!isSuperadmin) return;
-    const fetchUnread = async () => {
-      const { count } = await supabase
-        .from("contact_messages")
-        .select("*", { count: "exact", head: true })
-        .eq("is_read", false);
-      setUnreadCount(count || 0);
-    };
-    fetchUnread();
-    const channel = supabase
-      .channel('unread-count')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, () => {
-        fetchUnread();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [isSuperadmin]);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
